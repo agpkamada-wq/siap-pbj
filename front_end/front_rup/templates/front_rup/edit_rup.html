@@ -1,0 +1,154 @@
+{% extends 'base_front.html' %}
+
+{% block page_title %}Pejabat Pembuat Komitmen (PPK){% endblock %}
+{% block breadcrumb %}Edit PPK{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <!-- Header dengan Tema Warna Hijau Toska Modern -->
+                <div class="card-header text-white py-3 px-4" style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);">
+                    <h4 class="mb-0 fs-5"><i class="bi bi-pencil-square me-2"></i>Edit Personil: {{ ppk.nama }}</h4>
+                </div>
+                <div class="card-body p-4">
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST" enctype="multipart/form-data" id="formEditppk">
+                        {% csrf_token %}
+                        
+                        <!-- Informasi Akun (go_user) -->
+                        <h6 class="fw-bold mb-3" style="color: #0f766e;"><i class="bi bi-shield-lock me-1"></i> Informasi Akun Login (User)</h6>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="username" class="form-label fw-bold">Username <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="username" name="username" value="{{ ppk.user.username }}" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="email" class="form-label fw-bold">Email Akun <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="email" name="email" value="{{ ppk.user.email }}" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="password" class="form-label fw-bold">Password Baru</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Kosongkan jika tdk diubah">
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword" title="Tampilkan/Sembunyikan Password">
+                                        <i class="bi bi-eye" id="eyeIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4 text-muted">
+
+                        <!-- Informasi Biodata PPK -->
+                        <h6 class="fw-bold mb-3" style="color: #0f766e;"><i class="bi bi-person-badge me-1"></i> Informasi Biodata PPK & Kedinasan</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nip" class="form-label fw-bold">NIP <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nip" name="nip" value="{{ ppk.nip }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="nama" class="form-label fw-bold">Nama Lengkap <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nama" name="nama" value="{{ ppk.nama }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="opd_id" class="form-label fw-bold">Satker / OPD <span class="text-danger">*</span></label>
+                                <select class="form-select" id="opd_id" name="opd_id" required>
+                                <option value="" disabled>-- Pilih OPD / Satker --</option>
+                                {% for opd in opd_list %}
+                                    <option value="{{ opd.id }}" {% if ppk.opd_id == opd.id %}selected{% endif %}>
+                                        {{ opd.nama_opd }} ({{ opd.kode_opd }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="jabatan" class="form-label">Jabatan</label>
+                                <input type="text" class="form-control" id="jabatan" name="jabatan" value="{{ ppk.jabatan|default:'' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="no_hp" class="form-label">No HP / Telp</label>
+                                <input type="text" class="form-control" id="no_hp" name="no_hp" value="{{ ppk.no_hp|default:'' }}">
+                            </div>
+                            
+                            <!-- Upload Foto dengan Pratinjau -->
+                            <div class="col-md-6 mb-3">
+                                <label for="foto" class="form-label">Ganti Foto PPK</label>
+                                <input type="file" class="form-control" id="foto" name="foto" accept="image/*" onchange="previewImage(event)">
+                                <div class="mt-2 text-start">
+                                    {% if ppk.foto %}
+                                        <div class="mb-1 text-muted small">Foto Saat Ini:</div>
+                                        <img src="{{ ppk.foto.url }}" alt="Foto Lama" class="rounded border shadow-sm mb-2" style="width: 70px; height: 70px; object-fit: cover;">
+                                    {% endif %}
+                                    <div class="mb-1 text-muted small">Pratinjau Foto Baru:</div>
+                                    <img id="imagePreview" src="#" alt="Pratinjau Foto" class="rounded border d-none shadow-sm" style="width: 70px; height: 70px; object-fit: cover;">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="status" class="form-label fw-bold">Status PPK</label>
+                                <select class="form-select" id="status" name="status">
+                                    <option value="aktif" {% if ppk.status|lower == 'aktif' %}selected{% endif %}>Aktif</option>
+                                    <option value="nonaktif" {% if ppk.status|lower == 'nonaktif' %}selected{% endif %}>Non-Aktif</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-4 border-top mt-3">
+                            <a href="{% url 'index_ppk' %}" class="btn btn-outline-secondary px-4 rounded-3">BATAL</a>
+                            <!-- Tombol Simpan Berwarna Hijau Toska -->
+                            <button type="submit" class="btn text-white px-4 rounded-3 shadow-sm" style="background-color: #0f766e; border-color: #0f766e;" id="submitBtn">
+                                <i class="bi bi-save me-1"></i> SIMPAN
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle Password
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    togglePassword.addEventListener('click', function () {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        eyeIcon.classList.toggle('bi-eye');
+        eyeIcon.classList.toggle('bi-eye-slash');
+    });
+
+    // Preview Image
+    function previewImage(event) {
+        const reader = new FileReader();
+        reader.onload = function(){
+            const output = document.getElementById('imagePreview');
+            output.src = reader.result;
+            output.classList.remove('d-none');
+        };
+        if(event.target.files[0]) {
+            reader.readAsDataURL(event.target.files[0]);
+        }
+    }
+
+    // Loading State
+    document.getElementById('formEditppk').addEventListener('submit', function () {
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Menyimpan...`;
+    });
+</script>
+{% endblock %}

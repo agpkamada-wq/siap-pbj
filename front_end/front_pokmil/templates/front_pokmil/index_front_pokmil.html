@@ -1,0 +1,145 @@
+{% extends 'base_front.html' %}
+{% load static humanize %}
+
+{% block page_title %}Penugasan Pokmil{% endblock %}
+{% block breadcrumb %}Data Penugasan{% endblock %}
+
+{% block extra_head %}
+<style>
+:root{--primary:#00ACC1;--primary2:#00BCD4;--border:#e0f7fa}
+.card-prem{border:0;border-radius:12px;box-shadow:0 8px 30px rgba(0,172,193,.12);overflow:hidden}
+.stats-total{
+    background:#00ACC1;
+    border:0!important;border-radius:12px!important;
+    color:#fff;overflow:hidden;position:relative;
+    box-shadow:0 8px 25px rgba(0,172,193,.35)
+}
+.stats-total:after{content:'';position:absolute;right:-20px;bottom:-20px;width:90px;height:90px;background:rgba(255,255,255,.15);border-radius:50%}
+
+.badge-role{display:inline-flex;padding:4px 9px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:.4px;border:1px solid}
+.role-ketua{background:#e0f7fa;color:#00838f;border-color:#b2ebf2}
+.role-sekretaris{background:#fff8e1;color:#f57f17;border-color:#ffecb3}
+.role-anggota{background:#e0f2f1;color:#00695c;border-color:#b2dfdb}
+
+/* TABLE HEADER TOSCA */
+.table-prem thead th{background:#00ACC1!important;color:#fff!important;font-size:10px;font-weight:800;letter-spacing:.8px;border:0!important;text-transform:uppercase;padding:14px 12px}
+.table-prem tbody td{border:0!important;border-bottom:1px solid #e0f7fa!important;padding:14px 12px;vertical-align:middle;font-size:12px}
+.table-prem tbody tr{transition:.2s}
+.table-prem tbody tr:hover{background:#e0f7fa}
+
+.pill-kode{background:#00ACC1;color:#fff;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.3px}
+.chip-hps{background:#fff8e1;color:#f57f17;border:1px solid #ffe082;border-radius:8px;padding:5px 10px;font-weight:800;font-size:11px}
+
+.btn-kirim{background:#00ACC1;border:0;border-radius:8px;padding:7px 14px;font-weight:700;color:#fff;font-size:11px;box-shadow:0 6px 15px rgba(0,172,193,.3)}
+.btn-kirim:hover{background:#00838F;color:#fff;transform:translateY(-1px);box-shadow:0 10px 20px rgba(0,172,193,.4)}
+.badge-done{background:#e0f7fa;color:#00838F;border:1px solid #80deea;border-radius:20px;padding:5px 10px;font-size:10px;font-weight:700}
+.btn-aksi{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;margin:1px;transition:.2s}
+.btn-aksi:hover{transform:translateY(-2px)}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+
+    <div class="row m-b-20 align-items-stretch">
+        
+        <div class="col-xl-2 col-md-5">
+            <div class="card stats-total h-100">
+                <div class="card-block" style="padding:18px 20px">
+                    <h6 class="m-b-15 f-13" style="color:#fff;opacity:.9;font-weight:400">Total Penugasan</h6>
+                    <h2 class="text-right m-b-0" style="font-weight:300;display:flex;justify-content:space-between;align-items:center">
+                        <i class="feather icon-users" style="font-size:28px;opacity:.9"></i>
+                        <span style="font-size:28px">{{ penugasan|length }}</span>
+                    </h2>
+                    <div class="d-flex justify-content-between m-t-10">
+                        <p class="m-b-0 f-12" style="opacity:.85">Pokmil aktif</p>
+                        <p class="m-b-0 f-12" style="opacity:.85">Siap review</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+        
+
+    </div>
+
+    <div class="card card-prem">
+        <div class="card-header" style="background:#fff;border-bottom:2px solid #00ACC1;padding:18px 22px">
+            <h5 class="m-b-0 f-14 f-w-700" style="color:#00ACC1"><i class="feather icon-layers m-r-10"></i>DATA PENUGASAN POKMIL</h5>
+            <span class="f-11 text-muted">Search paket / kode pokmil di kolom pencarian tabel</span>
+        </div>
+        <div class="card-block p-0">
+            <div class="table-responsive">
+                <table id="pokmilTable" class="table table-prem" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th width="3%">#</th>
+                            <th width="13%">No. SPT - Tgl</th>
+                            <th width="12%">Nama Pokmil</th>
+                            <th width="26%">Nama Paket</th>
+                            <th width="9%">HPS</th>
+                            <th width="19%">Anggota Pokmil</th>
+                            <th width="10%" class="text-center">Kirim Review</th>
+                            <th width="8%" class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in penugasan %}
+                        <tr>
+                            <td class="text-center"><span style="width:26px;height:26px;background:#e0f7fa;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#00ACC1">{{ forloop.counter }}</span></td>
+                            <td>
+                                <span class="pill-kode">{{ row.pokmil.kode_pokmil }}</span><br>
+                                <small class="text-muted f-10"><i class="feather icon-calendar f-10"></i> {{ row.tanggal_penugasan|date:"d-m-Y" }}</small>
+                            </td>
+                            <td><strong class="f-12" style="color:#006064">{{ row.pokmil.nama_pokmil }}</strong></td>
+                            <td>
+                                <div style="white-space:normal;line-height:1.35">
+                                    <strong class="f-12" style="color:#37474f">{{ row.surat_permohonan.nama_paket|truncatechars:60 }}</strong><br>
+                                    <small class="text-muted f-11"><i class="feather icon-briefcase f-10"></i> {{ row.surat_permohonan.nama_satker|truncatechars:40 }}</small>
+                                </div>
+                            </td>
+                            <td><span class="chip-hps">Rp {{ row.surat_permohonan.hps|intcomma }}</span></td>
+                            <td>
+                                {% for anggota in row.pokmil.anggotas.all %}
+                                <div class="d-flex justify-content-between align-items-center m-b-5 p-b-5" style="border-bottom:1px dashed #e0f7fa">
+                                    <small class="f-w-600 f-11">{{ anggota.pegawai.nama|truncatechars:18 }}</small>
+                                    {% if anggota.peran == 'ketua' %}<span class="badge-role role-ketua">{{ anggota.peran|upper }}</span>
+                                    {% elif anggota.peran == 'sekretaris' %}<span class="badge-role role-sekretaris">{{ anggota.peran|upper }}</span>
+                                    {% else %}<span class="badge-role role-anggota">{{ anggota.peran|upper }}</span>{% endif %}
+                                </div>
+                                {% empty %}<small class="text-muted f-11">Belum ada anggota</small>{% endfor %}
+                            </td>
+                            <td class="text-center">
+                                {% if row.akses_reviews.all|length == 0 %}
+                                    <a href="{% url 'kirim_review' row.id %}" class="btn btn-kirim"><i class="feather icon-navigation f-11"></i> Kirim</a>
+                                {% else %}
+                                    <span class="badge-done"><i class="feather icon-check-circle"></i> {{ row.akses_reviews.all|length }} Terkirim</span><br>
+                                    <a href="{% url 'batal_kirim_review' row.id %}" class="btn btn-danger btn-mini m-t-5" style="border-radius:6px;font-size:10px;padding:3px 8px" onclick="return confirm('Yakin batal kirim?')"><i class="feather icon-x-circle"></i> Batal</a>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'detail_front_pokmil' row.surat_permohonan_id %}" class="btn-aksi" style="background:#e0f7fa;color:#00ACC1" title="Detail"><i class="feather icon-eye f-12"></i></a>
+                              
+                       <div class="modal fade" id="hapusModal{{ row.id }}" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="border-radius:12px;border:0"><div class="modal-header" style="background:#00ACC1;border:0;border-radius:12px 12px 0 0"><h6 class="text-white m-b-0">Konfirmasi Hapus</h6><button class="close text-white" data-dismiss="modal">&times;</button></div><div class="modal-body"><p class="f-13">Yakin hapus <b>{{ row.pokmil.kode_pokmil }}</b> ?</p></div><div class="modal-footer" style="border:0;background:#e0f7fa;border-radius:0 0 12px 12px"><button class="btn btn-default btn-sm" style="border-radius:8px" data-dismiss="modal">Batal</button><form action="{% url 'delete_pokmil' row.pokmil.id %}" method="post" class="d-inline">{% csrf_token %}<button class="btn btn-sm" style="background:#00ACC1;color:#fff;border-radius:8px">Ya, Hapus</button></form></div></div></div></div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" class="text-center p-4 text-muted">Belum ada penugasan</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(function(){
+    if($.fn.DataTable.isDataTable('#pokmilTable')) $('#pokmilTable').DataTable().destroy();
+    $('#pokmilTable').DataTable({responsive:true,order:[[0,'asc']],pageLength:10,language:{search:"Cari:",lengthMenu:"Tampilkan _MENU_",zeroRecords:"Tidak ditemukan",info:"Menampilkan _START_ - _END_ dari _TOTAL_",paginate:{previous:"Prev",next:"Next"}}});
+});
+</script>
+{% endblock %}

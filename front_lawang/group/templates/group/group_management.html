@@ -1,0 +1,77 @@
+{% extends 'kasir/lawang/base_lawang.html' %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Manajemen Grup Pengguna</h2>
+        <div>
+            <a href="{% url 'tambah_group' %}" class="btn btn-primary">+ Tambah Grup</a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-body">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama Grup</th>
+                        <th>Jumlah Izin (Permissions)</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for g in groups %}
+                    <tr>
+                        <td>{{ g.id }}</td>
+                        <td>{{ g.name }}</td>
+                        <td>{{ g.permissions.count }} izin</td>
+                        <td class="text-center">
+                            <a href="{% url 'edit_group' g.id %}" class="btn btn-sm btn-warning">Edit</a>
+                            <form action="{% url 'hapus_group' g.id %}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus grup ini?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">Belum ada grup terdaftar.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- KETERANGAN HAK AKSES SISTEM POS -->
+    <div class="card shadow-sm border-0 bg-light">
+        <div class="card-body">
+            <h5 class="card-title mb-3 text-dark fw-bold">💡 Keterangan Hak Akses & Peran Sistem POS</h5>
+            <ul class="mb-0 ps-3">
+                <li class="mb-2">
+                    <strong>Kasir (Cashier):</strong> Akses terbatas pada modul transaksi penjualan (sales/POS), pencetakan struk, pembatalan transaksi dengan izin khusus, serta melihat riwayat transaksi harian sendiri.
+                </li>
+                <li class="mb-2">
+                    <strong>Supervisor / Manajer Toko (Store Manager):</strong> Memiliki hak akses tambahan untuk melakukan void (pembatalan transaksi), menyetujui retur barang, memberikan diskon khusus di luar sistem standar, melakukan closing shift menyeluruh, dan melihat laporan penjualan harian/bulanan.
+                </li>
+                <li class="mb-2">
+                    <strong>Admin / Gudang (Inventory/Back Office):</strong> Akses untuk mengelola katalog produk, memperbarui harga, menginput stok masuk (goods receipt), melakukan stock opname, dan memantau persediaan barang secara real-time.
+                </li>
+                <li>
+                    <strong>Pemilik Toko / Keuangan (Owner/Finance):</strong> Hak akses penuh (Super Admin) untuk memantau seluruh laporan keuangan, arus kas, performa penjualan semua kasir, pengaturan pajak, hingga manajemen pengguna sistem POS.
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

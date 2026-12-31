@@ -1,0 +1,77 @@
+{% extends 'base_lawang.html' %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Manajemen Grup Pengguna</h2>
+        <div>
+            <a href="{% url 'add_group' %}" class="btn btn-primary">+ Tambah Grup</a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-body">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama Grup</th>
+                        <th>Jumlah Izin (Permissions)</th>
+                        <th class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for g in groups %}
+                    <tr>
+                        <td>{{ g.id }}</td>
+                        <td>{{ g.name }}</td>
+                        <td>{{ g.permissions.count }} izin</td>
+                        <td class="text-center">
+                            <a href="{% url 'edit_group' g.id %}" class="btn btn-sm btn-warning">Edit</a>
+                            <form action="{% url 'delete_group' g.id %}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus grup ini?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">Belum ada grup terdaftar.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- KETERANGAN HAK AKSES & PERAN SISTEM -->
+    <div class="card shadow-sm border-0 bg-light">
+        <div class="card-body">
+            <h5 class="card-title mb-3 text-dark fw-bold">💡 Keterangan Hak Akses & Peran Sistem</h5>
+            <ul class="mb-0 ps-3">
+                <li class="mb-2">
+                    <strong>Admin Pokja:</strong> Akses untuk menerima dan memverifikasi kelengkapan permohonan dari PPK, mengembalikan permohonan jika berkas kurang / tidak sesuai, meneruskan permohonan yang lengkap ke Kelompok Pemilihan, serta mengelola data master dan pengguna sistem.
+                </li>
+                <li class="mb-2">
+                    <strong>Kelompok Pemilihan:</strong> Akses untuk melihat permohonan yang sudah lengkap, melaksanakan proses pemilihan penyedia, menginput hasil pemilihan, serta mengunggah dokumen hasil pemilihan untuk diteruskan kembali ke PPK.
+                </li>
+                <li class="mb-2">
+                    <strong>Pejabat Pembuat Komitmen:</strong> Akses untuk membuat dan mengajukan permohonan pemilihan penyedia beserta lampiran berkas, memperbaiki permohonan yang dikembalikan Admin Pokja, serta memantau status kelengkapan dan progres permohonan miliknya sendiri.
+                </li>
+                <li>
+                    <strong>Super Admin:</strong> Hak akses penuh (Super Admin) untuk memantau seluruh pengguna sistem serta fitur yang ada.
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

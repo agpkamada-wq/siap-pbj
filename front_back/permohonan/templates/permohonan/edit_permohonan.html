@@ -1,0 +1,897 @@
+{% extends 'base_back.html' %}
+{% load humanize %}
+
+{% block title %} Edit Permohonan Tender {% endblock %}
+
+{% block page_title %}Edit Permohonan Tender{% endblock %}
+{% block breadcrumb %}Edit Permohonan{% endblock %}
+
+{% block content %}
+<style>
+/* ================================
+    MODERN WIZARD TAB DESIGN (COBALT THEME)
+================================ */
+.form-page {
+    padding: 20px 0 60px;
+    background-color: #f8fafc;
+}
+
+.form-card {
+    border: none;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+}
+
+/* HEADER STYLE */
+.form-header {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border-bottom: 1px solid #e2e8f0;
+    padding: 28px 36px;
+}
+
+.form-header h4 {
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 22px;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.form-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 6px 0 0 0;
+}
+
+.header-badge {
+    background: #e0e7ff;
+    color: #4338ca;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 30px;
+    border: 1px solid #c7d2fe;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* PROGRESS BAR STYLING */
+.wizard-progress-container {
+    padding: 24px 36px 0 36px;
+    background: #f8fafc;
+}
+
+.progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e2e8f0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    transition: width 0.4s ease;
+}
+
+/* CUSTOM WIZARD TAB BUTTONS */
+.wizard-tabs-wrapper {
+    padding: 20px 36px 24px 36px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.wizard-nav {
+    display: flex;
+    gap: 16px;
+    border: none;
+}
+
+.wizard-tab-btn {
+    flex: 1;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-align: left;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.01);
+}
+
+.wizard-tab-btn:hover {
+    border-color: #cbd5e1;
+    background: #ffffff;
+    transform: translateY(-1px);
+}
+
+.wizard-tab-btn .step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.wizard-tab-btn .step-content h6 {
+    margin: 0 0 2px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #334155;
+    transition: color 0.3s ease;
+}
+
+.wizard-tab-btn .step-content span {
+    font-size: 12px;
+    color: #64748b;
+    transition: color 0.3s ease;
+}
+
+/* ACTIVE STATE FOR WIZARD TAB */
+.wizard-tab-btn.active {
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    border-color: #4f46e5;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+}
+
+.wizard-tab-btn.active .step-number {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.wizard-tab-btn.active .step-content h6,
+.wizard-tab-btn.active .step-content span {
+    color: #ffffff;
+}
+
+/* CONTENT SECTION */
+.tab-content-box {
+    padding: 36px;
+}
+
+.section-title h5 {
+    color: #1e293b;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title h5 i {
+    color: #4f46e5;
+}
+
+.section-subtitle {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 24px;
+    display: block;
+}
+
+/* FORM CONTROLS */
+.form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.required {
+    color: #ef4444;
+}
+
+.form-control, .form-select {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 14px;
+    color: #1e293b;
+    background-color: #fff;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+}
+
+.form-control.bg-light, .form-select.bg-light {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0;
+    color: #475569;
+}
+
+/* NOMINAL BOX */
+.nominal-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+    height: 100%;
+}
+
+.nominal-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+/* TABLE UPLOAD MODERN */
+.upload-table-card {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.upload-table th {
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 14px 18px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.upload-table td {
+    padding: 16px 18px;
+    vertical-align: middle;
+    font-size: 14px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.upload-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.file-input {
+    display: none;
+}
+
+.file-label {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    color: #334155;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.file-label:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: #94a3b8;
+}
+
+.file-name {
+    color: #16a34a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* STICKY ACTION BAR */
+.sticky-action-bar {
+    position: sticky;
+    bottom: 0;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    padding: 20px 36px;
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    z-index: 100;
+}
+
+/* BUTTONS */
+.btn-primary {
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    background-color: #4338ca;
+    border-color: #4338ca;
+}
+
+.btn-light, .btn-secondary-custom {
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #475569;
+    background-color: #f1f5f9;
+    border: 1.5px solid #e2e8f0;
+    transition: all 0.2s ease;
+}
+
+.btn-light:hover, .btn-secondary-custom:hover {
+    background-color: #e2e8f0;
+    color: #1e293b;
+}
+
+@media (max-width: 768px) {
+    .wizard-nav {
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="container-fluid form-page">
+    <div class="row justify-content-center">
+        <div class="col-xl-10 col-lg-12">
+            <div class="card form-card">
+                
+                <!-- HEADER -->
+                <div class="form-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h4>Edit Permohonan Pengadaan Tender</h4>
+                        <p>Perbarui formulir permohonan melalui tahapan tab navigasi di bawah ini.</p>
+                    </div>
+                    <div>
+                        <span class="header-badge">
+                            <i class="bi bi-shield-check"></i> Sistem PBJ Terintegrasi
+                        </span>
+                    </div>
+                </div>
+
+                <!-- PROGRESS BAR -->
+                <div class="wizard-progress-container">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted fw-bold" style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Progres Pengisian Formulir</span>
+                        <span id="progress-percentage" class="text-primary fw-bold" style="font-size: 13px;">50%</span>
+                    </div>
+                    <div class="progress">
+                        <div id="form-progress-bar" class="progress-bar" role="progressbar" style="width: 50%;" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                <form action="" method="POST" enctype="multipart/form-data" id="permohonanForm">
+                    {% csrf_token %}
+
+                    <!-- WIZARD STEP TAB BUTTONS -->
+                    <div class="wizard-tabs-wrapper">
+                        <div class="nav wizard-nav" id="permohonanTab" role="tablist">
+                            <!-- Tab 1 -->
+                            <button class="wizard-tab-btn active" id="surat-tab" data-bs-toggle="tab" data-bs-target="#surat-pane" type="button" role="tab" aria-controls="surat-pane" aria-selected="true">
+                                <div class="step-number">01</div>
+                                <div class="step-content">
+                                    <h6>Surat Permohonan & RUP</h6>
+                                    <span>Nomor, PPK, Paket & Anggaran</span>
+                                </div>
+                            </button>
+                            <!-- Tab 2 -->
+                            <button class="wizard-tab-btn" id="lampiran-tab" data-bs-toggle="tab" data-bs-target="#lampiran-pane" type="button" role="tab" aria-controls="lampiran-pane" aria-selected="false">
+                                <div class="step-number">02</div>
+                                <div class="step-content">
+                                    <h6>Dokumen Lampiran</h6>
+                                    <span>Upload berkas persyaratan (5 Dokumen)</span>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB CONTENT PANELS -->
+                    <div class="tab-content tab-content-box" id="permohonanTabContent">
+                        
+                        <!-- PANE 1: SURAT PERMOHONAN & RUP -->
+                        <div class="tab-pane fade show active" id="surat-pane" role="tabpanel" aria-labelledby="surat-tab">
+                            <div class="section-title">
+                                <h5><i class="bi bi-journal-text"></i> Informasi Surat & Paket Pekerjaan</h5>
+                            </div>
+                            <span class="section-subtitle">Perbarui data pokok surat, pilih PPK, serta tentukan paket pekerjaan dari RUP (Tender & Seleksi) beserta anggaran & status alurnya.</span>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Nomor Surat <span class="required">*</span></label>
+                                    <input type="text" name="nomor_surat" class="form-control" placeholder="Contoh: 001/PBM/2026" value="{{ permohonan.nomor_surat|default:'' }}" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Tanggal Surat <span class="required">*</span></label>
+                                    <input type="date" name="tanggal_surat" class="form-control" value="{{ permohonan.tanggal_surat|date:'Y-m-d'|default:'' }}" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Pejabat Pembuat Komitmen (PPK) <span class="required">*</span></label>
+                                    <select name="ppk_id" class="form-select" required>
+                                        <option value="">-- Pilih PPK --</option>
+                                        {% for ppk in ppk_list %}
+                                            <option value="{{ ppk.id }}" {% if permohonan.ppk_id == ppk.id %}selected{% endif %}>
+                                                {{ ppk.nama }} (NIP: {{ ppk.nip }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Perihal Surat <span class="required">*</span></label>
+                                    <input type="text" name="perihal" class="form-control" placeholder="Perihal surat permohonan..." value="{{ permohonan.perihal|default:'' }}" required>
+                                </div>
+
+                                <!-- PILIH NAMA PAKET RUP -->
+                                <div class="col-12 mt-3">
+                                    <label class="form-label">Pilih Paket Pekerjaan RUP (Tender & Seleksi) <span class="required">*</span></label>
+                                    <select name="nama_paket" id="select_nama_paket" class="form-select" required>
+                                        <option value="">-- Pilih Nama Paket RUP --</option>
+                                        {% for rup in rup_list %}
+                                            <option value="{{ rup.nama_paket }}" 
+                                                    data-pagu="{{ rup.pagu|default:0 }}" 
+                                                    data-metode="{{ rup.metode_pengadaan|default:'Tender' }}" 
+                                                    data-satker="{{ rup.nama_satker|default:'-' }}"
+                                                    data-uraian="{{ rup.urarian_pekerjaan|default:'-' }}"
+                                                    {% if permohonan.nama_paket == rup.nama_paket %}selected{% endif %}>
+                                                {{ rup.nama_paket }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <small class="text-muted mt-1 d-block"><i class="bi bi-info-circle me-1"></i> Memilih nama paket akan otomatis mengisi Pagu Anggaran, Metode, dan Instansi di bawah.</small>
+                                </div>
+
+                                <!-- INFORMASI OTOMATIS -->
+                                <div class="col-md-6">
+                                    <label class="form-label">Metode Pengadaan (Otomatis)</label>
+                                    <input type="text" id="info_metode" class="form-control bg-light" placeholder="Akan terisi otomatis..." readonly>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Instansi / Dinas / OPD (Otomatis)</label>
+                                    <input type="text" id="info_satker" class="form-control bg-light" placeholder="Akan terisi otomatis..." readonly>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Uraian Pekerjaan</label>
+                                    <textarea name="uraian" id="info_uraian" class="form-control" rows="3" placeholder="Rincian atau uraian singkat pekerjaan...">{{ permohonan.uraian|default:'' }}</textarea>
+                                </div>
+
+                                <!-- ANGGARAN & HPS -->
+                                <div class="col-md-6 mt-4">
+                                    <div class="nominal-box">
+                                        <div class="nominal-title">Pagu Anggaran (Otomatis RUP) <span class="required">*</span></div>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white text-muted fw-bold">Rp</span>
+                                            <input type="text" id="pagu_input" name="pagu" class="form-control rupiah-input" placeholder="0" value="{{ permohonan.pagu|default:'' }}" required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 mt-4">
+                                    <div class="nominal-box">
+                                        <div class="nominal-title">HPS (Harga Perkiraan Sendiri)</div>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-white text-muted fw-bold">Rp</span>
+                                            <input type="text" id="hps_input" name="hps" class="form-control rupiah-input" placeholder="0" value="{{ permohonan.hps|default:'' }}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 mt-3">
+                                    <label class="form-label">Status Alur <span class="required">*</span></label>
+                                    <select name="status_alur" class="form-select" required>
+                                        <option value="Diajukan" {% if permohonan.status_alur == "Diajukan" %}selected{% endif %}>Diajukan</option>
+                                        <option value="Diverifikasi" {% if permohonan.status_alur == "Diverifikasi" %}selected{% endif %}>Diverifikasi</option>
+                                        <option value="Disetujui" {% if permohonan.status_alur == "Disetujui" %}selected{% endif %}>Disetujui</option>
+                                        <option value="Ditolak" {% if permohonan.status_alur == "Ditolak" %}selected{% endif %}>Ditolak</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- TOMBOL LANJUT KE TAB BERIKUTNYA -->
+                            <div class="d-flex justify-content-end mt-5 pt-3 border-top">
+                                <button type="button" class="btn btn-primary px-4" onclick="validateAndNextTab('lampiran-tab')">
+                                    Selanjutnya: Dokumen Lampiran <i class="bi bi-arrow-right ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- PANE 2: DOKUMEN LAMPIRAN -->
+                        <div class="tab-pane fade" id="lampiran-pane" role="tabpanel" aria-labelledby="lampiran-tab">
+                            <div class="section-title">
+                                <h5><i class="bi bi-paperclip"></i> Dokumen Lampiran Persyaratan</h5>
+                            </div>
+                            <span class="section-subtitle">Perbarui atau unggah ulang berkas pendukung berformat PDF jika diperlukan.</span>
+
+                            <div class="upload-table-card mt-3">
+                                <div class="table-responsive">
+                                    <table class="table upload-table mb-0 align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 60px; text-align: center;">No</th>
+                                                <th>Jenis Dokumen Persyaratan</th>
+                                                <th style="width: 45%;">Pilih Berkas File Baru</th>
+                                                <th style="width: 140px; text-align: center;">Status Dokumen</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- 1. Surat Permohonan -->
+                                            <tr>
+                                                <td class="text-muted fw-bold text-center">1</td>
+                                                <td>
+                                                    <span class="fw-bold text-dark">Surat Permohonan Resmi</span>
+                                                    <small class="text-muted d-block">Format: PDF</small>
+                                                    {% if permohonan.surat_permohonan %}
+                                                        <a href="{{ permohonan.surat_permohonan.url }}" target="_blank" class="text-primary small mt-1 d-inline-block">
+                                                            <i class="bi bi-file-earmark-pdf me-1"></i> Lihat File Saat Ini
+                                                        </a>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <input type="file" name="surat_permohonan" id="surat_permohonan" class="file-input" accept=".pdf">
+                                                    <label for="surat_permohonan" class="file-label">
+                                                        <i class="bi bi-folder2-open"></i> Ganti Berkas
+                                                    </label>
+                                                    <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
+                                                        <span id="name_surat_permohonan" class="file-name"></span>
+                                                        <button type="button" id="btn_cancel_surat_permohonan" class="btn btn-sm btn-outline-danger py-0 px-2 d-none" style="font-size: 11px;">
+                                                            <i class="bi bi-x-circle me-1"></i> Batal
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center">
+                                                    {% if permohonan.surat_permohonan %}
+                                                        <span id="status_surat_permohonan" class="badge bg-success px-3 py-2">Tersedia</span>
+                                                    {% else %}
+                                                        <span id="status_surat_permohonan" class="badge bg-light text-secondary border px-3 py-2">Belum</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <!-- 2. KAK -->
+                                            <tr>
+                                                <td class="text-muted fw-bold text-center">2</td>
+                                                <td>
+                                                    <span class="fw-bold text-dark">Kerangka Acuan Kerja (KAK) / Spesifikasi Teknis</span>
+                                                    <small class="text-muted d-block">Format: PDF</small>
+                                                    {% if permohonan.kak %}
+                                                        <a href="{{ permohonan.kak.url }}" target="_blank" class="text-primary small mt-1 d-inline-block">
+                                                            <i class="bi bi-file-earmark-pdf me-1"></i> Lihat File Saat Ini
+                                                        </a>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <input type="file" name="kak" id="kak" class="file-input" accept=".pdf">
+                                                    <label for="kak" class="file-label">
+                                                        <i class="bi bi-folder2-open"></i> Ganti Berkas
+                                                    </label>
+                                                    <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
+                                                        <span id="name_kak" class="file-name"></span>
+                                                        <button type="button" id="btn_cancel_kak" class="btn btn-sm btn-outline-danger py-0 px-2 d-none" style="font-size: 11px;">
+                                                            <i class="bi bi-x-circle me-1"></i> Batal
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center">
+                                                    {% if permohonan.kak %}
+                                                        <span id="status_kak" class="badge bg-success px-3 py-2">Tersedia</span>
+                                                    {% else %}
+                                                        <span id="status_kak" class="badge bg-light text-secondary border px-3 py-2">Belum</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <!-- 3. RAB -->
+                                            <tr>
+                                                <td class="text-muted fw-bold text-center">3</td>
+                                                <td>
+                                                    <span class="fw-bold text-dark">RAB / HPS</span>
+                                                    <small class="text-muted d-block">Format: PDF</small>
+                                                    {% if permohonan.rab %}
+                                                        <a href="{{ permohonan.rab.url }}" target="_blank" class="text-primary small mt-1 d-inline-block">
+                                                            <i class="bi bi-file-earmark-pdf me-1"></i> Lihat File Saat Ini
+                                                        </a>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <input type="file" name="rab" id="rab" class="file-input" accept=".pdf">
+                                                    <label for="rab" class="file-label">
+                                                        <i class="bi bi-folder2-open"></i> Ganti Berkas
+                                                    </label>
+                                                    <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
+                                                        <span id="name_rab" class="file-name"></span>
+                                                        <button type="button" id="btn_cancel_rab" class="btn btn-sm btn-outline-danger py-0 px-2 d-none" style="font-size: 11px;">
+                                                            <i class="bi bi-x-circle me-1"></i> Batal
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center">
+                                                    {% if permohonan.rab %}
+                                                        <span id="status_rab" class="badge bg-success px-3 py-2">Tersedia</span>
+                                                    {% else %}
+                                                        <span id="status_rab" class="badge bg-light text-secondary border px-3 py-2">Belum</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <!-- 4. Gambar -->
+                                            <tr>
+                                                <td class="text-muted fw-bold text-center">4</td>
+                                                <td>
+                                                    <span class="fw-bold text-dark">Gambar</span>
+                                                    <small class="text-muted d-block">Format: PDF</small>
+                                                    {% if permohonan.gambar %}
+                                                        <a href="{{ permohonan.gambar.url }}" target="_blank" class="text-primary small mt-1 d-inline-block">
+                                                            <i class="bi bi-file-earmark-pdf me-1"></i> Lihat File Saat Ini
+                                                        </a>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <input type="file" name="gambar" id="gambar" class="file-input" accept=".pdf">
+                                                    <label for="gambar" class="file-label">
+                                                        <i class="bi bi-folder2-open"></i> Ganti Berkas
+                                                    </label>
+                                                    <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
+                                                        <span id="name_gambar" class="file-name"></span>
+                                                        <button type="button" id="btn_cancel_gambar" class="btn btn-sm btn-outline-danger py-0 px-2 d-none" style="font-size: 11px;">
+                                                            <i class="bi bi-x-circle me-1"></i> Batal
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center">
+                                                    {% if permohonan.gambar %}
+                                                        <span id="status_gambar" class="badge bg-success px-3 py-2">Tersedia</span>
+                                                    {% else %}
+                                                        <span id="status_gambar" class="badge bg-light text-secondary border px-3 py-2">Belum</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <!-- 5. Lainnya -->
+                                            <tr>
+                                                <td class="text-muted fw-bold text-center">5</td>
+                                                <td>
+                                                    <span class="fw-bold text-dark">Dokumen Pendukung Lainnya</span>
+                                                    <small class="text-muted d-block">Format: PDF</small>
+                                                    {% if permohonan.lainnya %}
+                                                        <a href="{{ permohonan.lainnya.url }}" target="_blank" class="text-primary small mt-1 d-inline-block">
+                                                            <i class="bi bi-file-earmark-pdf me-1"></i> Lihat File Saat Ini
+                                                        </a>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <input type="file" name="lainnya" id="lainnya" class="file-input" accept=".pdf">
+                                                    <label for="lainnya" class="file-label">
+                                                        <i class="bi bi-folder2-open"></i> Ganti Berkas
+                                                    </label>
+                                                    <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
+                                                        <span id="name_lainnya" class="file-name"></span>
+                                                        <button type="button" id="btn_cancel_lainnya" class="btn btn-sm btn-outline-danger py-0 px-2 d-none" style="font-size: 11px;">
+                                                            <i class="bi bi-x-circle me-1"></i> Batal
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center">
+                                                    {% if permohonan.lainnya %}
+                                                        <span id="status_lainnya" class="badge bg-success px-3 py-2">Tersedia</span>
+                                                    {% else %}
+                                                        <span id="status_lainnya" class="badge bg-light text-secondary border px-3 py-2">Belum</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- STICKY ACTION BAR -->
+                    <div class="sticky-action-bar d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <button type="button" class="btn btn-secondary-custom px-4" onclick="nextTab('surat-tab'); updateProgress(50);">
+                            <i class="bi bi-arrow-left me-1"></i> Kembali ke Surat
+                        </button>
+                        
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'index_permohonan' %}" class="btn btn-light px-4">Batal</a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-check-lg me-1"></i> Simpan Perubahan
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JAVASCRIPT: TAB NAVIGATION, VALIDASI, PROGRESS BAR, RUPIAH MASKING & FORM SUBMIT CLEANUP -->
+<script>
+    function nextTab(tabId) {
+        var triggerEl = document.querySelector('#' + tabId);
+        if (triggerEl) {
+            var tabTrigger = new bootstrap.Tab(triggerEl);
+            tabTrigger.show();
+        }
+    }
+
+    function updateProgress(percent) {
+        const progressBar = document.getElementById('form-progress-bar');
+        const progressText = document.getElementById('progress-percentage');
+        if (progressBar) progressBar.style.width = percent + '%';
+        if (progressText) progressText.textContent = percent + '%';
+    }
+
+    function validateAndNextTab(nextTabId) {
+        const suratPane = document.getElementById('surat-pane');
+        const requiredInputs = suratPane.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredInputs.forEach(input => {
+            if (!input.value.trim()) {
+                isValid = false;
+                input.classList.add('is-invalid');
+            } else {
+                input.classList.remove('is-invalid');
+            }
+        });
+
+        if (!isValid) {
+            suratPane.querySelector(':invalid')?.reportValidity();
+            return;
+        }
+
+        nextTab(nextTabId);
+        updateProgress(100);
+    }
+
+    // Helper Format Rupiah
+    function formatRupiah(angka, prefix) {
+        let number_string = angka.replace(/[^,\d]/g, "").toString(),
+            split = number_string.split(","),
+            sisa = split[0].length % 3,
+            rupiah = split[0].substr(0, sisa),
+            ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+
+        if (ribuan) {
+            let separator = sisa ? "." : "";
+            rupiah += separator + ribuan.join(".");
+        }
+
+        rupiah = split[1] !== undefined ? rupiah + "," + split[1] : rupiah;
+        return prefix === undefined ? rupiah : (rupiah ? prefix + rupiah : "");
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        // Event listener untuk Rupiah Masking
+        const rupiahInputs = document.querySelectorAll('.rupiah-input');
+        rupiahInputs.forEach(input => {
+            if(input.value) {
+                input.value = formatRupiah(input.value.toString());
+            }
+
+            input.addEventListener('keyup', function(e) {
+                this.value = formatRupiah(this.value);
+            });
+        });
+
+        // Membersihkan titik ribuan sebelum form disubmit agar terbaca sebagai angka oleh Django
+        const permohonanForm = document.getElementById('permohonanForm');
+        if (permohonanForm) {
+            permohonanForm.addEventListener('submit', function() {
+                rupiahInputs.forEach(input => {
+                    input.value = input.value.replace(/\./g, '');
+                });
+            });
+        }
+
+        // Sinkronisasi kelas active pada tombol wizard secara otomatis
+        const tabButtons = document.querySelectorAll('.wizard-tab-btn');
+        tabButtons.forEach(button => {
+            button.addEventListener('shown.bs.tab', function (event) {
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                event.target.closest('.wizard-tab-btn').classList.add('active');
+                
+                const target = event.target.getAttribute('data-bs-target');
+                if (target === '#surat-pane') {
+                    updateProgress(50);
+                } else if (target === '#lampiran-pane') {
+                    updateProgress(100);
+                }
+            });
+        });
+
+        const selectPaket = document.getElementById("select_nama_paket");
+        const inputPagu = document.getElementById("pagu_input");
+        const inputMetode = document.getElementById("info_metode");
+        const inputSatker = document.getElementById("info_satker");
+        const inputUraian = document.getElementById("info_uraian");
+
+        function updateRupFields() {
+            if (selectPaket && selectPaket.selectedIndex > 0) {
+                const selectedOption = selectPaket.options[selectPaket.selectedIndex];
+                const paguValue = selectedOption.getAttribute("data-pagu");
+                const metodeValue = selectedOption.getAttribute("data-metode");
+                const satkerValue = selectedOption.getAttribute("data-satker");
+                const uraianValue = selectedOption.getAttribute("data-uraian");
+
+                if (inputPagu && paguValue && !inputPagu.getAttribute('data-manual-edit')) {
+                    inputPagu.value = formatRupiah(Math.floor(paguValue).toString());
+                }
+                if (inputMetode && metodeValue) inputMetode.value = metodeValue;
+                if (inputSatker && satkerValue) inputSatker.value = satkerValue;
+                if (inputUraian && uraianValue && !inputUraian.value) inputUraian.value = uraianValue;
+            }
+        }
+
+        updateRupFields();
+
+        if (selectPaket) {
+            selectPaket.addEventListener("change", function() {
+                if(inputPagu) inputPagu.removeAttribute('data-manual-edit');
+                updateRupFields();
+            });
+        }
+
+        if (inputPagu) {
+            inputPagu.addEventListener("input", function() {
+                this.setAttribute('data-manual-edit', 'true');
+            });
+        }
+
+        // Script Indikator Upload File Dinamis & Tombol Batalkan Pilihan
+        const fileInputs = document.querySelectorAll(".file-input");
+        fileInputs.forEach(input => {
+            const fileId = input.id;
+            const nameSpan = document.getElementById("name_" + fileId);
+            const statusBadge = document.getElementById("status_" + fileId);
+            const cancelBtn = document.getElementById("btn_cancel_" + fileId);
+
+            input.addEventListener("change", function () {
+                if (this.files && this.files.length > 0) {
+                    const fileName = this.files[0].name;
+                    if (nameSpan) nameSpan.innerHTML = `<i class="bi bi-file-earmark-check me-1"></i> ${fileName}`;
+                    if (statusBadge) {
+                        statusBadge.className = "badge bg-success px-3 py-2";
+                        statusBadge.textContent = "Diganti";
+                    }
+                    if (cancelBtn) cancelBtn.classList.remove("d-none");
+                } else {
+                    resetFileField(input, nameSpan, statusBadge, cancelBtn);
+                }
+            });
+
+            if (cancelBtn) {
+                cancelBtn.addEventListener("click", function () {
+                    input.value = ""; 
+                    resetFileField(input, nameSpan, statusBadge, cancelBtn);
+                });
+            }
+        });
+
+        function resetFileField(input, nameSpan, statusBadge, cancelBtn) {
+            input.value = "";
+            if (nameSpan) nameSpan.innerHTML = "";
+            if (statusBadge) {
+                statusBadge.className = "badge bg-success px-3 py-2";
+                statusBadge.textContent = "Tersedia";
+            }
+            if (cancelBtn) cancelBtn.classList.add("d-none");
+        }
+    });
+</script>
+{% endblock content %}

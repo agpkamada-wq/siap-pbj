@@ -1,0 +1,137 @@
+{% extends 'base_front.html' %}
+{% load static %}
+{% load humanize %}
+{% block page_title %}Permohonan Pemilihan Penyedia{% endblock %}
+{% block breadcrumb %}Data Permohonan{% endblock %}
+{% block extra_head %}
+<style>
+.siap-hero{background:linear-gradient(120deg,#0F3B6E,#1565C0);border-radius:18px;padding:24px 26px;color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:20px;box-shadow:0 10px 30px rgba(15,59,110,.18)}
+.siap-hero h4{color:#fff;font-weight:800;margin:0 0 6px}
+.siap-hero p{margin:0;color:#DCE9F7;font-size:13px}
+.siap-total{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 20px;text-align:center;min-width:130px}
+.siap-total b{font-size:30px;line-height:1;display:block}
+.siap-total span{font-size:11px;letter-spacing:.5px;color:#DCE9F7}
+.btn-siap{background:#F97316!important;border-color:#F97316!important;color:#fff!important;border-radius:10px;padding:10px 18px;font-weight:700}
+.siap-card{border:0!important;border-radius:18px!important;box-shadow:0 4px 24px rgba(15,59,110,.07);overflow:hidden}
+.siap-card .card-header{background:#fff!important;border-bottom:1px solid #EEF2F7;padding:20px 24px}
+.siap-card .card-header h5{font-weight:800;color:#0F3B6E;margin:0}
+.siap-card .card-header span{color:#94A3B8;font-size:12px}
+#tablePermohonan thead th{background:#F8FAFC;color:#64748B;font-size:11px;letter-spacing:.6px;text-transform:uppercase;border:0!important;padding:14px 12px;white-space:nowrap}
+#tablePermohonan tbody td{border:0!important;border-bottom:1px solid #F1F5F9!important;padding:16px 12px;vertical-align:middle;background:#fff}
+.paket{font-weight:700;color:#1E293B;font-size:13px;white-space:normal}
+.rup{display:inline-block;margin-top:5px;background:#EEF4FF;color:#1565C0;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700}
+.muted{color:#94A3B8;font-size:11px}
+.uang{font-size:12px;color:#334155;white-space:nowrap}
+.badge-siap{display:inline-block;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;white-space:nowrap}
+.b-lengkap{background:#DCFCE7;color:#15803D}.b-tidak{background:#FEE2E2;color:#B91C1C}
+.b-verif{background:#DBEAFE;color:#1D4ED8}.b-baru{background:#FFEDD5;color:#C2410C}
+.b-draft{background:#E2E8F0;color:#334155}
+.ket{font-size:11px;font-weight:600;margin-top:7px}
+.btn-kirim{border:0;border-radius:9px;padding:7px 12px;font-size:11px;font-weight:700;width:100%;margin-top:8px;color:#fff;background:#F97316;cursor:pointer}
+.aksi{display:flex;gap:6px;align-items:center}
+.btn-ghost{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #E8EEF5;background:#fff;color:#64748B}
+.btn-ghost:disabled{opacity:.35;cursor:not-allowed}
+.legend{background:#fff;border:1px solid #EEF2F7;border-radius:16px;padding:18px 22px;margin-top:18px;font-size:12px;color:#64748B;line-height:2.2}
+.modal{z-index:9999!important}
+.bg-navy{background:#0F3B6E}
+.bg-orange{background:#F97316}
+.bg-red{background:#DC2626}
+.modal-radius{border-radius:16px;overflow:hidden}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-body">
+<div class="siap-hero">
+<div><h4>Daftar Surat Permohonan Pemilihan Penyedia</h4><p>Pengajuan dari PPK ke UKPBJ, terpantau status kelengkapannya.</p></div>
+<div class="d-flex align-items-center" style="gap:14px">
+<div class="siap-total"><b>{{ permohonan_list|length }}</b><span>TOTAL PERMOHONAN</span></div>
+<a href="{% url 'add_front_permohonan' %}" class="btn btn-siap"><i class="feather icon-plus"></i> Tambah Permohonan</a>
+</div></div>
+<div class="card siap-card">
+<div class="card-header"><h5>Data Permohonan</h5><span>Diurutkan terbaru berdasarkan nomor surat</span></div>
+<div class="card-block"><div class="table-responsive">
+<table id="tablePermohonan" class="table nowrap" style="width:100%">
+<thead><tr><th>No</th><th>Nomor &amp; Tgl Surat</th><th>PPK</th><th>Nama Paket</th><th>Pagu &amp; HPS</th><th>Periode Pemilihan</th><th>Status Kelengkapan</th><th>Aksi</th></tr></thead>
+<tbody>
+{% for p in permohonan_list %}
+<tr>
+<td class="muted">{{ forloop.counter }}</td>
+<td><strong>{{ p.nomor_surat|default:"-" }}</strong><br><span class="muted">{{ p.tanggal_surat|date:"d M Y"|default:"-" }}</span></td>
+<td><strong>{{ p.ppk.nama|default:"-" }}</strong><br><span class="muted">NIP: {{ p.ppk.nip|default:"-" }}</span></td>
+<td><div class="paket">{{ p.nama_paket|default:"-"|truncatechars:150 }}</div><span class="rup">RUP {{ p.kd_rup.kd_rup|default:p.kd_rup|default:"-" }}</span></td>
+<td class="uang"><b>Pagu</b> Rp {{ p.pagu|floatformat:0|intcomma|default:"0" }}<br><span class="muted"><b>HPS</b> Rp {{ p.hps|floatformat:0|intcomma|default:"0" }}</span></td>
+<td>{{ p.kd_rup.tgl_awal_pemilihan|default:"-" }}<br><span class="muted">s.d. {{ p.kd_rup.tgl_akhir_pemilihan|default:"-" }}</span></td>
+<td>
+{% if p.status_kelengkapan == "Lengkap" %}
+<span class="badge-siap b-lengkap">✓ Lengkap</span><div class="ket">Diteruskan ke Pokmil</div>
+{% elif p.status_kelengkapan == "Tidak Lengkap" or p.status_kelengkapan == "Belum Lengkap" %}
+<span class="badge-siap b-tidak">✕ Tidak Lengkap</span><div class="ket">Dikembalikan ke PPK</div>
+{% if p.catatan_verifikasi %}<div class="muted">{{ p.catatan_verifikasi }}</div>{% endif %}
+<button type="button" class="btn-kirim btn-open-modal" data-target="#kirimModal{{ p.id }}">Kirim Kembali ke UKPBJ</button>
+{% elif p.status_kelengkapan == "Verifikasi" %}
+<span class="badge-siap b-verif">◐ Verifikasi</span><div class="ket">Cek dokumen Pokmil</div>
+{% elif p.status_kelengkapan == "Baru - Diajukan PPK" or p.status_kelengkapan == "Baru - Diajukan ppk" %}
+<span class="badge-siap b-baru">● Baru</span><div class="ket">PPK kirim ke UKPBJ</div>
+{% else %}
+<span class="badge-siap b-draft">○ Draft</span><div class="ket">Belum dikirim ke UKPBJ</div>
+<button type="button" class="btn-kirim btn-open-modal" data-target="#kirimModal{{ p.id }}">Kirim ke UKPBJ</button>
+{% endif %}
+</td>
+<td><div class="aksi">
+<a href="{% url 'detail_front_permohonan' p.id %}" class="btn-ghost"><i class="feather icon-eye"></i></a>
+{% if p.status_kelengkapan == "Baru - Diajukan PPK" or p.status_kelengkapan == "Baru - Diajukan ppk" or p.status_kelengkapan == "Verifikasi" or p.status_kelengkapan == "Lengkap" %}
+<button type="button" class="btn-ghost" disabled><i class="feather icon-edit"></i></button>
+<button type="button" class="btn-ghost" disabled><i class="feather icon-trash-2"></i></button>
+{% else %}
+<a href="{% url 'edit_front_permohonan' p.id %}" class="btn-ghost"><i class="feather icon-edit"></i></a>
+<button type="button" class="btn-ghost btn-open-modal" data-target="#hapusModal{{ p.id }}"><i class="feather icon-trash-2"></i></button>
+{% endif %}
+</div></td>
+</tr>
+{% empty %}
+<tr><td colspan="8" class="text-center">Belum ada data permohonan.</td></tr>
+{% endfor %}
+</tbody></table>
+</div></div></div>
+<div class="legend"><b>Keterangan Status</b><br>
+<span class="badge-siap b-draft">○ Draft</span> Belum dikirim &nbsp;·&nbsp;
+<span class="badge-siap b-baru">● Baru</span> Baru masuk UKPBJ &nbsp;·&nbsp;
+<span class="badge-siap b-verif">◐ Verifikasi</span> Sedang dicek &nbsp;·&nbsp;
+<span class="badge-siap b-lengkap">✓ Lengkap</span> Diteruskan ke Pokmil &nbsp;·&nbsp;
+<span class="badge-siap b-tidak">✕ Tidak Lengkap</span> Dikembalikan
+</div></div>
+
+{% for p in permohonan_list %}
+<div class="modal fade" id="kirimModal{{ p.id }}" tabindex="-1" role="dialog">
+<div class="modal-dialog modal-sm"><div class="modal-content modal-radius">
+<form method="POST" action="{% url 'kirim_front_permohonan' p.id %}">{% csrf_token %}
+{% if p.status_kelengkapan == "Tidak Lengkap" or p.status_kelengkapan == "Belum Lengkap" %}
+<div class="modal-header bg-orange"><h5 class="modal-title text-white">Kirim Ulang</h5><button type="button" class="close text-white" data-dismiss="modal">&times;</button></div>
+{% else %}
+<div class="modal-header bg-navy"><h5 class="modal-title text-white">Kirim ke UKPBJ</h5><button type="button" class="close text-white" data-dismiss="modal">&times;</button></div>
+{% endif %}
+<div class="modal-body text-center"><p>Yakin kirim<br><strong>{{ p.nomor_surat }}</strong> ke UKPBJ?</p>
+<small class="text-muted">Status menjadi "Baru - Diajukan PPK"</small>
+{% if p.catatan_verifikasi %}<div class="alert alert-danger text-left"><b>Catatan UKPBJ:</b><br>{{ p.catatan_verifikasi }}</div>{% endif %}
+</div>
+<div class="modal-footer"><button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-success btn-sm">Ya, Kirim</button></div>
+</form></div></div></div>
+
+<div class="modal fade" id="hapusModal{{ p.id }}" tabindex="-1" role="dialog">
+<div class="modal-dialog"><div class="modal-content modal-radius">
+<form method="POST" action="{% url 'delete_front_permohonan' p.id %}">{% csrf_token %}
+<div class="modal-header bg-red"><h5 class="modal-title text-white">Hapus Permohonan</h5><button type="button" class="close text-white" data-dismiss="modal">&times;</button></div>
+<div class="modal-body">Yakin hapus <strong>{{ p.nomor_surat }}</strong>?</div>
+<div class="modal-footer"><button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-danger btn-sm">Hapus</button></div>
+</form></div></div></div>
+{% endfor %}
+{% endblock %}
+{% block scripts %}
+<script>
+$(function(){
+  if ($.fn.DataTable.isDataTable('#tablePermohonan')) $('#tablePermohonan').DataTable().destroy();
+  $('#tablePermohonan').DataTable({order:[[1,'desc']],responsive:true,pageLength:10});
+  $(document).on('click','.btn-open-modal',function(e){e.preventDefault();$($(this).data('target')).modal('show');});
+});
+</script>
+{% endblock %}

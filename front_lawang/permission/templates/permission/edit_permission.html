@@ -1,0 +1,43 @@
+{% extends 'base_lawang.html' %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Permission</title>
+</head>
+<body>
+    <h1>Edit Permission</h1>
+
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div>
+            <label for="name">Nama Permission:</label>
+            <input type="text" id="name" name="name" value="{{ permission.name }}" required>
+        </div>
+
+        <!-- Jika Anda ingin menambahkan field codename seperti di view:
+        <div>
+            <label for="codename">Codename:</label>
+            <input type="text" id="codename" name="codename" value="{{ permission.codename }}">
+        </div>
+        -->
+
+        <div>
+            <button type="submit">Simpan Perubahan</button>
+            <a href="{% url 'index_permission_management' %}">Batal</a>
+        </div>
+    </form>
+</body>
+</html>{% endblock %}

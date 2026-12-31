@@ -1,0 +1,10 @@
+# File jembatan - biar AUTH_USER_MODEL = 'front_lawang.GoUser' bisa kebaca
+# Padahal file aslinya ada di front_lawang/user/models.py
+
+from front_lawang.user.models import *  # noqa: F401,F403
+
+# Pastikan GoUser tetap kebaca
+try:
+    from front_lawang.user.models import GoUser, GoSession, GoUserGroups, GoGroup, GoGroupPermissions, GoPermissions
+except ImportError:
+    pass

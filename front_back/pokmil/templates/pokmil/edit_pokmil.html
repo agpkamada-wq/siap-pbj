@@ -1,0 +1,210 @@
+{% extends 'base_back.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Edit Penugasan Pokmil{% endblock %}
+{% block breadcrumb %}Edit Pokmil{% endblock %}
+
+{% block extra_head %}
+<style>
+.anggota-wrapper{border:1px solid #e9ecef;border-radius:8px;background:#f8f9fa;padding:10px}
+.anggota-list{max-height:380px;overflow-y:auto;padding-right:4px}
+.anggota-list::-webkit-scrollbar{width:6px}
+.anggota-list::-webkit-scrollbar-thumb{background:#d6deeb;border-radius:10px}
+
+.pokmil-item{
+    display:flex;align-items:center;gap:12px;
+    padding:10px 12px;border-radius:8px;
+    border:1px solid #e9ecef;background:#fff;
+    margin-bottom:6px;transition:all .2s ease;position:relative;
+}
+.pokmil-item:hover{border-color:#b4c0d3;background:#f4f7fb;transform:translateY(-1px);box-shadow:0 2px 8px rgba(64,78,103,.08)}
+.pokmil-item.checked{background:#eef5ff!important;border-color:#4680ff!important;box-shadow:0 3px 12px rgba(70,128,255,.18)}
+.pokmil-item.checked::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#4680ff;border-radius:8px 0 0 8px}
+.pokmil-item.checked .nama-pegawai{color:#2a3a5a!important}
+.pokmil-item .custom-check{width:18px;height:18px;flex-shrink:0}
+
+.foto{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;flex-shrink:0}
+.fallback{width:36px;height:36px;border-radius:50%;background:#404E67;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+
+.pokmil-right{margin-left:auto;display:flex;align-items:center;flex-shrink:0}
+
+/* PERAN TERANG - PUTIH BIAR KELIATAN */
+.peran-select{
+    width:135px!important;min-width:135px!important;
+    font-size:11px!important;font-weight:800!important;
+    border-radius:20px!important;padding:6px 12px!important;
+    text-align:center!important;text-align-last:center!important;
+    background:#ffffff!important;letter-spacing:.5px!important;
+    border-width:1.5px!important;
+}
+.peran-select.ketua{color:#e74c3c!important;border-color:#ff8a8a!important;box-shadow:0 2px 8px rgba(255,82,82,.15)}
+.peran-select.sekretaris{color:#b7791f!important;border-color:#ffda6a!important;box-shadow:0 2px 8px rgba(183,138,10,.15)}
+.peran-select.anggota{color:#34495e!important;border-color:#b8c9de!important}
+.peran-select:disabled{background:#f2f4f7!important;color:#a0aec0!important;border-color:#e9ecef!important}
+
+.badge-role-soft{padding:3px 10px;border-radius:20px;font-size:9px;font-weight:800;border:1px solid;letter-spacing:.5px}
+.role-ketua-soft{background:#fff0f0;color:#ff5252;border-color:#ffc9c9}
+.role-sek-soft{background:#fff9db;color:#b78a0a;border-color:#ffe9a3}
+.role-anggota-soft{background:#f0f4fa;color:#6c7a91;border-color:#d6deeb}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="feather icon-edit m-r-10"></i>Edit Pokmil - {{ row.pokmil.kode_pokmil }}</h5>
+                <span>Penugasan ID #{{ row.id }} - {% now 'd M Y' %}</span>
+                <div class="m-t-10">
+                    <a href="{% url 'index_pokmil' %}" class="btn btn-default btn-mini"><i class="feather icon-arrow-left"></i> Kembali</a>
+                    <label id="alertKetua" class="label label-danger" style="display:none"><i class="feather icon-alert-triangle"></i> Ketua hanya boleh 1 orang</label>
+                    <label id="alertSekretaris" class="label label-warning" style="display:none"> Sekretaris hanya boleh 1 orang</label>
+                </div>
+            </div>
+            <div class="card-block">
+                <form method="POST" id="formPokmil">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6"><div class="form-group"><label>Nomor SPT</label><input type="text" name="kode_pokmil" class="form-control" value="{{ row.pokmil.kode_pokmil }}"></div></div>
+                        <div class="col-md-6"><div class="form-group"><label>Tanggal SPT <span class="text-danger">*</span></label><input type="date" name="tgl_spt" class="form-control" value="{{ row.pokmil.tgl_spt|date:'Y-m-d' }}" required></div></div>
+                        <div class="col-md-12"><div class="form-group"><label>Nama Pokmil</label><input type="text" name="nama_pokmil" class="form-control" value="{{ row.pokmil.nama_pokmil }}"></div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Tgl Penugasan *</label><input type="date" name="tanggal_penugasan" class="form-control" value="{{ row.tanggal_penugasan|date:'Y-m-d' }}" required></div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Status</label>
+                            <select name="status" class="form-control">
+                                <option value="ditugaskan" {% if row.status == 'AKTIF' or row.status == 'ditugaskan' %}selected{% endif %}>AKTIF</option>
+                                <option value="proses" {% if row.status == 'NONAKTIF' or row.status == 'proses' %}selected{% endif %}>NON AKTIF</option>
+                            </select>
+                        </div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Catatan</label><input type="text" name="catatan" class="form-control" value="{{ row.catatan|default:'' }}"></div></div>
+
+                        <div class="col-md-12"><div class="form-group"><label>Surat Permohonan *</label>
+                            <select name="surat_permohonan_id" id="surat_permohonan_id" class="form-control" required>
+                                <option value="">-- Pilih Surat --</option>
+                                {% for s in surat_permohonan_list %}
+                                <option value="{{ s.id }}" data-nomor="{{ s.nomor_surat }}" data-paket="{{ s.nama_paket }}" data-ppk="{{ s.nama_ppk|default:s.ppk.nama|default:'-' }}" data-pagu="{{ s.pagu_final|default:s.pagu|default:0 }}" data-hps="{{ s.hps_final|default:s.hps|default:0 }}" data-tgl="{{ s.tanggal_surat|date:'d M Y' }}" {% if s.id == row.surat_permohonan.id %}selected{% endif %}>{{ s.nomor_surat }} - {{ s.nama_paket|truncatechars:45 }}</option>
+                                {% endfor %}
+                            </select>
+                        </div></div>
+
+                        <div class="col-md-12">
+                            <hr>
+                            <div class="d-flex justify-content-between align-items-center m-b-15">
+                                <div><h6 class="f-w-600 m-b-0"><i class="feather icon-check-square m-r-5 text-c-blue"></i>PILIH ANGGOTA</h6><small class="text-muted">Centang untuk edit peran</small></div>
+                                <div><label class="label label-primary" id="count">0 dipilih</label><label class="label label-inverse m-l-5" id="countKetua">KETUA: 0/1</label><label class="label label-inverse" id="countSek">SEK: 0/1</label></div>
+                            </div>
+                            <div class="form-group">
+                                <div class="input-group input-group-sm">
+                                    <div class="input-group-prepend"><span class="input-group-text bg-white"><i class="feather icon-search"></i></span></div>
+                                    <input type="text" id="searchPokmil" class="form-control" placeholder="Cari nama / NIP pegawai...">
+                                    <div class="input-group-append"><button type="button" class="btn btn-default" onclick="document.getElementById('searchPokmil').value='';document.getElementById('searchPokmil').dispatchEvent(new KeyboardEvent('keyup'))"><i class="feather icon-x"></i></button></div>
+                                </div>
+                            </div>
+
+                            <div class="anggota-wrapper">
+                                <div class="anggota-list" id="listPokmil">
+                                    {% for pegawai in pegawai_list %}
+                                        {% with pegawai_ang=None %}
+                                        {% for ang in row.pokmil.anggotas.all %}{% if ang.pegawai_id == pegawai.id %}{% with pegawai_ang=ang %}{% endwith %}{% endif %}{% endfor %}
+                                        <div class="pokmil-item {% if pegawai.id in anggota_ids %}checked{% endif %}" data-search="{{ pegawai.nama|lower }} {{ pegawai.nip|lower }}">
+                                            <input type="checkbox" class="pokmil-checkbox custom-check" name="pokmil_ids" value="{{ pegawai.id }}" id="pokmil_{{ pegawai.id }}" {% if pegawai.id in anggota_ids %}checked{% endif %}>
+                                            {% if pegawai.foto %}<img src="{{ pegawai.foto.url }}" class="foto">{% else %}<div class="fallback">{{ pegawai.nama|slice:":1"|upper }}</div>{% endif %}
+                                            <label for="pokmil_{{ pegawai.id }}" class="m-b-0 f-12" style="cursor:pointer;min-width:0;flex:1">
+                                                <span class="f-w-600 f-12 nama-pegawai d-block text-truncate" style="max-width:220px">{{ pegawai.nama }}</span>
+                                                <small class="text-muted nip-pegawai f-11"><i class="feather icon-credit-card f-10"></i> {{ pegawai.nip|default:"-" }}</small>
+                                            </label>
+                                            <div class="pokmil-right">
+                                                <select name="peran_{{ pegawai.id }}" class="form-control form-control-sm peran-select {% if pegawai.id in anggota_ids %}{% for ang in row.pokmil.anggotas.all %}{% if ang.pegawai_id == pegawai.id %}{{ ang.peran }}{% endif %}{% endfor %}{% else %}anggota{% endif %}" {% if pegawai.id not in anggota_ids %}disabled{% endif %}>
+                                                    <option value="anggota" {% for ang in row.pokmil.anggotas.all %}{% if ang.pegawai_id == pegawai.id and ang.peran == 'anggota' %}selected{% endif %}{% endfor %}>ANGGOTA</option>
+                                                    <option value="ketua" {% for ang in row.pokmil.anggotas.all %}{% if ang.pegawai_id == pegawai.id and ang.peran == 'ketua' %}selected{% endif %}{% endfor %}>KETUA</option>
+                                                    <option value="sekretaris" {% for ang in row.pokmil.anggotas.all %}{% if ang.pegawai_id == pegawai.id and ang.peran == 'sekretaris' %}selected{% endif %}{% endfor %}>SEKRETARIS</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        {% endwith %}
+                                    {% empty %}
+                                        <div class="text-center text-danger p-3">pegawai_list kosong! Cek views.py</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12 text-right m-t-20">
+                            <a href="{% url 'index_pokmil' %}" class="btn btn-default btn-sm"><i class="feather icon-x"></i> Batal</a>
+                            <button type="submit" class="btn btn-primary btn-sm m-l-10"><i class="feather icon-save"></i> Update</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card bg-c-green order-card"><div class="card-block">
+            <h6 class="m-b-15 text-white"><i class="feather icon-package"></i> DETAIL PAKET</h6>
+            <div id="emptyState" class="text-center p-t-10 p-b-10 d-none"><i class="feather icon-inbox f-30"></i><p class="f-12 m-t-10">Pilih surat permohonan</p></div>
+            <div id="detailBox">
+                <h6 class="text-white f-14" id="d-paket">{{ row.surat_permohonan.nama_paket }}</h6><small class="text-white" id="d-nomor">{{ row.surat_permohonan.nomor_surat }}</small>
+                <hr style="border-color:rgba(255,255,255,.3)">
+                <div class="row f-12"><div class="col-6"><small class="text-white">PPK</small><br><strong class="text-white" id="d-ppk">{{ row.surat_permohonan.nama_ppk|default:row.surat_permohonan.ppk.nama|default:"-" }}</strong></div><div class="col-6 text-right"><small class="text-white">TGL</small><br><strong class="text-white" id="d-tgl">{{ row.surat_permohonan.tanggal_surat|date:"d M Y" }}</strong></div>
+                <div class="col-6 m-t-15"><div class="p-2" style="background:rgba(0,0,0,.2);border-radius:6px"><small>PAGU</small><br><strong id="d-pagu">Rp {{ row.surat_permohonan.pagu|default:0|intcomma }}</strong></div></div>
+                <div class="col-6 m-t-15"><div class="p-2 bg-white" style="border-radius:6px"><small style="color:#27ae60">HPS</small><br><strong id="d-hps" style="color:#1e8449">Rp {{ row.surat_permohonan.hps|default:0|intcomma }}</strong></div></div></div>
+            </div>
+        </div></div>
+        <div class="card"><div class="card-header"><h5><i class="feather icon-eye"></i> Anggota Terpilih</h5></div><div class="card-block"><div id="previewAnggota" class="f-12 text-muted">Belum ada</div><hr><div id="roleInfo" class="f-12"></div></div></div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+    const fmt = n => !n || n=='0' ? 'Rp 0' : 'Rp ' + parseFloat(n).toLocaleString('id-ID');
+    const surat=document.getElementById('surat_permohonan_id'), detailBox=document.getElementById('detailBox'), empty=document.getElementById('emptyState');
+    surat?.addEventListener('change', function(){
+        const o=this.options[this.selectedIndex];
+        if(!o.value){detailBox.classList.add('d-none');empty.classList.remove('d-none');return;}
+        document.getElementById('d-nomor').textContent=o.dataset.nomor;document.getElementById('d-paket').textContent=o.dataset.paket;document.getElementById('d-ppk').textContent=o.dataset.ppk;document.getElementById('d-tgl').textContent=o.dataset.tgl;document.getElementById('d-pagu').textContent=fmt(o.dataset.pagu);document.getElementById('d-hps').textContent=fmt(o.dataset.hps);
+        detailBox.classList.remove('d-none');empty.classList.add('d-none');
+    });
+    const search=document.getElementById('searchPokmil'), count=document.getElementById('count'), countKetua=document.getElementById('countKetua'), countSek=document.getElementById('countSek'), preview=document.getElementById('previewAnggota'), roleInfo=document.getElementById('roleInfo');
+    const alertKetua=document.getElementById('alertKetua'), alertSek=document.getElementById('alertSekretaris');
+    const update=()=>{
+        const checked=document.querySelectorAll('.pokmil-checkbox:checked');
+        count.textContent=checked.length+' dipilih';
+        let html='', kC=0,sC=0,kN='',sN='';
+        checked.forEach(cb=>{
+            const row=cb.closest('.pokmil-item');
+            const name=row.querySelector('.nama-pegawai').textContent.trim();
+            const sel=row.querySelector('.peran-select');
+            const peran=sel.value;
+            if(peran==='ketua'){kC++;kN=name} if(peran==='sekretaris'){sC++;sN=name}
+            let badgeClass = peran==='ketua'?'role-ketua-soft':peran==='sekretaris'?'role-sek-soft':'role-anggota-soft';
+            html+=`<div class="d-flex justify-content-between p-b-5 m-b-5" style="border-bottom:1px dashed #e9ecef"><span>${name}</span><span class="badge-role-soft ${badgeClass}">${peran.toUpperCase()}</span></div>`;
+            row.classList.add('checked');
+        });
+        document.querySelectorAll('.pokmil-item').forEach(r=>{if(!r.querySelector('.pokmil-checkbox').checked) r.classList.remove('checked');});
+        preview.innerHTML=html||'Belum ada';
+        roleInfo.innerHTML=`Ketua: <b>${kN||'-'}</b><br>Sekretaris: <b>${sN||'-'}</b>`;
+        countKetua.textContent=`KETUA: ${kC}/1`; countKetua.className = kC>1 ? 'label label-danger' : kC==1 ? 'label label-success' : 'label label-inverse';
+        countSek.textContent=`SEK: ${sC}/1`; countSek.className = sC>1 ? 'label label-danger' : sC==1 ? 'label label-success' : 'label label-inverse';
+        document.querySelectorAll('.pokmil-item').forEach(r=>{const cb=r.querySelector('.pokmil-checkbox'), sel=r.querySelector('.peran-select');sel.disabled=!cb.checked;});
+    };
+    document.querySelectorAll('.peran-select').forEach(sel=>{
+        sel.addEventListener('change', function(){
+            this.className = 'form-control form-control-sm peran-select ' + this.value;
+            const val=this.value;
+            if(val==='ketua'){document.querySelectorAll('.peran-select').forEach(s=>{if(s!==this && s.value==='ketua' && !s.disabled){s.value='anggota';s.className='form-control form-control-sm peran-select anggota';alertKetua.style.display='inline-block';setTimeout(()=>alertKetua.style.display='none',2000);}});}
+            if(val==='sekretaris'){document.querySelectorAll('.peran-select').forEach(s=>{if(s!==this && s.value==='sekretaris' && !s.disabled){s.value='anggota';s.className='form-control form-control-sm peran-select anggota';alertSek.style.display='inline-block';setTimeout(()=>alertSek.style.display='none',2000);}});}
+            update();
+        });
+    });
+    document.getElementById('searchPokmil')?.addEventListener('keyup', function(){const kw=this.value.toLowerCase();document.querySelectorAll('.pokmil-item').forEach(r=>{r.style.display=r.dataset.search.includes(kw)?'flex':'none';});});
+    document.querySelectorAll('.pokmil-checkbox').forEach(cb=>cb.addEventListener('change',update));
+    update();
+});
+</script>
+{% endblock %}

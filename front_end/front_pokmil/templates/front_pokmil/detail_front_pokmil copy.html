@@ -1,0 +1,225 @@
+{% extends 'base_front.html' %}
+{% load static humanize %}
+{% block page_title %}Detail Permohonan{% endblock %}
+{% block breadcrumb %}{{ p.nomor_surat }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminty/libraries/bower_components/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">
+<style>
+:root{--primary:#00ACC1;--primary-dark:#00838F;--border:#e0f7fa;--text:#263238;--muted:#607D8B;}
+body{background:#f0fbfc}
+.info-card{border-radius:12px;color:#fff;padding:20px 22px;margin-bottom:18px;box-shadow:0 10px 25px rgba(0,172,193,.25);border:0;position:relative;overflow:hidden}
+.info-card:after{content:'';position:absolute;right:-20px;top:-20px;width:120px;height:120px;background:rgba(255,255,255,.15);border-radius:50%}
+.info-card .label{font-size:10px;opacity:.9;letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.info-card .value{font-size:24px;font-weight:800;margin:10px 0;word-break:break-all;position:relative;z-index:1}
+.info-card .sub{font-size:11px;opacity:.85}
+.bg-pagu{background:#00ACC1}
+.bg-hps{background:linear-gradient(135deg,#00838F 0%,#00ACC1 100%)}
+.card-modern{border:0;border-radius:12px;box-shadow:0 8px 30px rgba(0,172,193,.1);overflow:hidden}
+.card-modern .card-header{background:#fff;border-bottom:2px solid var(--border);padding:18px 22px;display:flex;justify-content:space-between;align-items:center}
+.card-modern .card-header h5{font-weight:700;font-size:14px;margin:0;color:var(--text)}
+.order-card{background:#00ACC1!important;border:0;border-radius:12px;box-shadow:0 12px 30px rgba(0,172,193,.35)}
+.table-modern{margin:0}
+.table-modern thead th{background:#e0f7fa !important;color:#00838F !important;font-size:11px;font-weight:700;letter-spacing:.6px;border:0 !important;border-bottom:2px solid #00ACC1 !important;text-transform:uppercase;padding:14px 16px}
+.table-modern tbody td{border:0 !important;border-bottom:1px solid #e0f7fa !important;padding:14px 16px;font-size:13px;vertical-align:middle;color:var(--text)}
+.table-modern tbody tr.row-tidak-lengkap{background:#fff8e1 !important}
+.verifikasi-box{background:linear-gradient(135deg,#ffffff 0%,#e0f7fa 100%);border:1px solid var(--border);border-radius:12px;padding:22px;margin:18px;box-shadow:0 8px 20px rgba(0,172,193,.08)}
+.box-alasan-perfile{display:none;margin-top:10px}
+.box-alasan-perfile textarea{border:1px dashed #f57f17;background:#fffde7}
+.form-modern .form-control{border-radius:8px;border:1px solid #b2ebf2;padding:9px 14px;font-size:13px}
+.form-modern .form-control:focus{border-color:#00ACC1;box-shadow:0 0 0 3px rgba(0,172,193,.15)}
+#notifModal .modal-content{border:0;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#notifModal .modal-header{background:#00ACC1;color:#fff;border:0;padding:18px 22px}
+.btn-gradient-warning{background:linear-gradient(135deg,#ff8f00 0%,#f57f17 100%);border:0;border-radius:8px;padding:11px 18px;font-weight:700;color:#fff;box-shadow:0 8px 20px rgba(245,127,23,.3)}
+.btn-gradient-primary{background:#00ACC1;border:0;border-radius:8px;padding:11px 18px;font-weight:700;color:#fff;box-shadow:0 8px 20px rgba(0,172,193,.35)}
+.btn-gradient-primary:hover{background:#00838F;color:#fff}
+.label-success{background:#00ACC1!important}
+.label-danger{background:#e53935!important}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+    <div class="row m-b-20">
+        <div class="col-sm-12 d-flex">
+            <a href="{% url 'index_front_pokmil' %}" class="btn btn-default btn-sm" style="border-radius:8px"><i class="feather icon-arrow-left"></i> Kembali ke Pokmil</a>
+          </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card order-card">
+                <div class="card-block" style="padding:22px">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="m-b-10">
+                                {% if p.status_kelengkapan == "Lengkap" %}<label class="label label-success" style="border-radius:20px;padding:6px 14px;background:#00ACC1">Lengkap</label>
+                                {% elif p.status_kelengkapan == "Tidak Lengkap" or p.status_kelengkapan == "Belum Lengkap" %}<label class="label label-danger" style="border-radius:20px;padding:6px 14px">Tidak Lengkap</label>
+                                {% elif p.status_kelengkapan == "Verifikasi" %}<label class="label" style="border-radius:20px;padding:6px 14px;background:#00838F;color:#fff">Tahap Verifikasi</label>
+                                {% else %}<label class="label" style="border-radius:20px;padding:6px 14px;background:#fff;color:#00ACC1">Baru - Dikirim PPK</label>{% endif %}
+                            </h6>
+                            <h4 class="text-white m-b-5" style="font-weight:800">{{ p.nomor_surat }}</h4>
+                            <h6 class="text-white m-b-0" style="opacity:.9;font-weight:400">{{ p.nama_paket|truncatechars:90 }}</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card card-modern">
+                <div class="card-header">
+                    <h5><i class="feather icon-folder m-r-10" style="color:#00ACC1"></i>Dokumen Lampiran <small class="text-muted">({{ dokumen_list|length }} file)</small></h5>
+                    <label class="m-b-0 f-11" style="cursor:pointer"><input type="checkbox" id="checkAll"> Tandai Semua Tidak Lengkap</label>
+                </div>
+                <div class="card-block p-0">
+                <form method="POST" action="{% url 'simpan_review_dokumen' p.id %}" id="formReview">
+                {% csrf_token %}
+                    <div class="table-responsive">
+                       <table id="dokTable" class="table table-modern" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th width="40"><input type="checkbox" id="checkAll2"></th>
+                                    <th width="40">No</th>
+                                    <th width="22%">Jenis Dokumen</th>
+                                    <th width="28%">File & Catatan Per File</th>
+                                    <th width="180">Status Revisi</th>
+                                    <th width="80">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in dokumen_list %}
+                                <tr id="row-{{ d.id }}">
+                                    <td class="text-center" style="vertical-align:top;padding-top:18px">
+                                        <input type="checkbox" class="check-dok" name="dokumen_ids" value="{{ d.id }}" data-jenis="{{ d.nama_dokumen|default:d.jenis_dokumen }}">
+                                    </td>
+                                    <td class="text-center" style="vertical-align:top;padding-top:18px">{{ forloop.counter }}</td>
+                                    <td style="vertical-align:top">
+                                        <strong class="f-13">{{ d.nama_dokumen }}</strong><br>
+                                        <small class="text-muted f-11">{{ d.jenis_dokumen }}</small><br>
+                                        <small class="f-11 text-muted">{{ d.ukuran_file|filesizeformat }} • {{ d.uploaded_at|date:"d M Y" }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="f-12 m-b-5"><i class="feather icon-file m-r-5"></i>{{ d.nama_file|default:"-"|truncatechars:45 }}</div>
+                                        <!-- TEXTAREA PER FILE - MUNCUL JIKA DICENTANG -->
+                                        <div class="box-alasan-perfile" id="box-{{ d.id }}">
+                                            <label class="f-10 f-w-700" style="color:#e65100">ALASAN REVISI UNTUK {{ d.nama_dokumen|upper }}</label>
+                                            <textarea name="alasan_file_{{ d.id }}" class="form-control form-control-sm" rows="2" placeholder="Contoh: {{ d.nama_dokumen }} kurang tanda tangan..."></textarea>
+                                        </div>
+                                        <!-- History revisi sebelumnya -->
+                                        {% with last=d.status_history.first %}
+                                            {% if last and last.status_review != 'LENGKAP' %}
+                                            <div class="m-t-10 p-2" style="background:#fff3e0;border-radius:6px;border-left:3px solid #ff9800">
+                                                <small class="f-10"><b>Revisi sebelumnya ({{ last.status_review }}):</b> {{ last.alasan }}</small>
+                                            </div>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </td>
+                                    <td style="vertical-align:top">
+                                       {% with last=d.status_history.first %}
+                                            {% if last %}
+                                                {% if last.status_review == 'LENGKAP' %}
+                                                    <span class="badge" style="background:#e0f7fa;color:#00838f;border:1px solid #80deea;border-radius:20px">✅ Lengkap</span>
+                                                {% else %}
+                                                    <span class="badge badge-danger" style="border-radius:20px">{{ last.status_review }}</span><br>
+                                                    <small class="f-10 text-muted">Rev {{ last.siklus_review }} • {{ last.tanggal_review|date:"d/m H:i" }}</small>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="badge" style="background:#f1f8e9;color:#33691e;border-radius:20px">Baru</span>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </td>
+                                    <td style="vertical-align:top">
+                                        {% if d.path_file %}
+                                        <a href="{% url 'preview_dokumen_pendukung' d.id %}" target="_blank" class="btn btn-sm" style="background:#00ACC1;color:#fff;border-radius:6px">Lihat</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="6" class="text-center p-4 text-muted">Belum ada dokumen</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- TEXTAREA GLOBAL DI BAWAH -->
+                    <div class="verifikasi-box m-3 form-modern" id="boxAlasan" style="display:none; border:2px dashed #ff9800; background:#fffde7">
+                        <div class="d-flex align-items-center m-b-15">
+                            <div style="width:40px;height:40px;background:#ffecb3;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#e65100" class="m-r-10"><i class="feather icon-alert-triangle"></i></div>
+                            <div>
+                                <h6 class="m-b-0 f-13 f-w-700" style="color:#e65100"><span id="jumlahTerpilih">0</span> File Ditandai Tidak Lengkap</h6>
+                                <small class="f-11 text-muted" id="listTerpilih">-</small>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-7">
+                                <label class="f-w-600 f-11" style="color:#bf360c">CATATAN GLOBAL UNTUK PPK (wajib, akan dikirim ke PPK)</label>
+                                <textarea name="alasan" id="alasanUmum" class="form-control" rows="4" placeholder="Tulis rangkuman untuk PPK, contoh: DPA belum ttd Kadis, RAB volume item 3 tidak sesuai Gambar. Silahkan perbaiki dan upload ulang..."></textarea>
+                                <small class="text-muted f-10">* Catatan global ini + catatan per file akan masuk ke tabel pbj_status_review.alasan dan dikirim ke PPK</small>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="f-w-600 f-11 text-muted">SIKLUS</label>
+                                <select name="siklus_review" class="form-control form-control-sm">
+                                    <option value="1">Review 1</option>
+                                    <option value="2">Review 2</option>
+                                    <option value="3">Review 3</option>
+                                    <option value="4">Review 4</option>
+                                </select>
+                                <label class="f-w-600 f-11 text-muted m-t-10">STATUS</label>
+                                <select name="status_review" class="form-control form-control-sm">
+                                    <option value="REVIEW_1">REVIEW_1</option>
+                                    <option value="REVIEW_2">REVIEW_2</option>
+                                    <option value="REVIEW_3">REVIEW_3</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button type="submit" class="btn btn-block" style="background:#00ACC1;color:#fff;border-radius:8px;font-weight:700;padding:14px;box-shadow:0 8px 20px rgba(0,172,193,.4)">
+                                    <i class="feather icon-send"></i> Simpan & Kirim ke PPK
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(function(){
+    if($('#dokTable').length && !$.fn.DataTable.isDataTable('#dokTable')){
+        $('#dokTable').DataTable({ responsive: true, pageLength: 20, searching:false, paging:false, info:false, ordering:false });
+    }
+    function updateBox(){
+        let terpilih = $('.check-dok:checked');
+        if(terpilih.length > 0){
+            $('#boxAlasan').slideDown();
+            let names = terpilih.map(function(){ return $(this).data('jenis'); }).get().join(', ');
+            $('#listTerpilih').text(names);
+            $('#jumlahTerpilih').text(terpilih.length);
+            $('#alasanUmum').prop('required', true);
+        } else {
+            $('#boxAlasan').slideUp();
+            $('#alasanUmum').prop('required', false);
+        }
+        // per file box
+        $('.box-alasan-perfile').hide();
+        $('.table-modern tbody tr').removeClass('row-tidak-lengkap');
+        terpilih.each(function(){
+            let id = $(this).val();
+            $('#box-'+id).slideDown();
+            $('#row-'+id).addClass('row-tidak-lengkap');
+        });
+    }
+    $('#checkAll, #checkAll2').on('change', function(){
+        $('.check-dok').prop('checked', $(this).is(':checked'));
+        updateBox();
+    });
+    $(document).on('change', '.check-dok', updateBox);
+});
+</script>
+{% endblock %}

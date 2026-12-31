@@ -1,0 +1,158 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>SIAP-PBJ - Sistem Informasi Administrasi Permohonan Pengadaan Barang/Jasa</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="SIAP-PBJ - Sistem Informasi Administrasi Permohonan Pengadaan Barang/Jasa">
+    <meta name="author" content="Agus Prianto">
+
+    <link rel="icon" href="{% static 'adminty/libraries/assets/images/favicon.ico' %}" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/assets/icon/feather/css/feather.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/assets/css/style.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/assets/css/jquery.mCustomScrollbar.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}">
+
+    <style>
+        .navbar-logo { width:auto !important; min-width:240px; padding:0 15px; }
+        .brand-siap { display:flex; align-items:center; text-decoration:none !important; white-space:nowrap; }
+        .brand-siap .brand-icon {
+            width:38px; height:38px; border-radius:9px; background:#0F3B6E; color:#fff;
+            display:flex; align-items:center; justify-content:center; font-size:19px; margin-right:10px; flex-shrink:0;
+        }
+        .brand-siap .brand-name { font-size:21px; font-weight:800; line-height:1; color:#e2ebf4; }
+        .brand-siap .brand-name span { color:#F97316; }
+        .brand-siap .brand-sub { font-size:9px; letter-spacing:.6px; color:#6c757d; margin-top:3px; }
+        .header-title-siap { font-size:14px; font-weight:600; color:#0F3B6E; margin-left:15px; white-space:nowrap; line-height:56px; }
+        @media (max-width:1199px) { .header-title-siap { display:none; } }
+        @media (max-width:575px) { .brand-siap .brand-sub { display:none; } .navbar-logo { min-width:auto; } }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="theme-loader"><div class="ball-scale"><div class='contain'>{% for i in "1234567890" %}<div class="ring"><div class="frame"></div></div>{% endfor %}</div></div></div>
+
+    <div id="pcoded" class="pcoded">
+        <div class="pcoded-overlay-box"></div>
+        <div class="pcoded-container navbar-wrapper">
+            <nav class="navbar header-navbar pcoded-header">
+                <div class="navbar-wrapper">
+                    <div class="navbar-logo">
+                        <a class="mobile-menu" id="mobile-collapse" href="#!"><i class="feather icon-menu"></i></a>
+
+                        <a href="{% url 'index_opd' %}" class="brand-siap">
+                            <span class="brand-icon"><i class="feather icon-file-text"></i></span>
+                            <span>
+                                <span class="brand-name">SIAP<span>-PBJ</span></span>
+                                <div class="brand-sub">SISTEM PERMOHONAN UKPBJ</div>
+                            </span>
+                        </a>
+
+                        <a class="mobile-options"><i class="feather icon-more-horizontal"></i></a>
+                    </div>
+
+                    <div class="navbar-container container-fluid">
+                        <ul class="nav-left">
+                            <li><a href="#!" onclick="javascript:toggleFullScreen()"><i class="feather icon-maximize full-screen"></i></a></li>
+                            <li class="header-title-siap">SIAP-PBJ - Sistem Informasi Administrasi Permohonan Pengadaan Barang/Jasa</li>
+                        </ul>
+                        <ul class="nav-right">
+                            <li class="user-profile header-notification">
+                                <div class="dropdown-primary dropdown">
+                                    <div class="dropdown-toggle" data-toggle="dropdown">
+                                        <img src="{% static 'adminty/libraries/assets/images/avatar-4.jpg' %}" class="img-radius" alt="User">
+                                        <span>{{ request.user.username|default:"Admin" }}</span><i class="feather icon-chevron-down"></i>
+                                    </div>
+                                    <ul class="show-notification profile-notification dropdown-menu">
+                                        <li><a href="#!"><i class="feather icon-settings"></i> Settings</a></li>
+                                        <li><a href="{% url 'logout' %}"><i class="feather icon-log-out"></i> Logout</a></li>
+                                    </ul>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="pcoded-main-container">
+                <div class="pcoded-wrapper">
+                    <nav class="pcoded-navbar">
+                        <div class="pcoded-inner-navbar main-menu">
+                            <div class="pcoded-navigatio-lavel">Navigation</div>
+                            <ul class="pcoded-item pcoded-left-item">
+                                <li class="pcoded-hasmenu active pcoded-trigger">
+                                    <a href="javascript:void(0)"><span class="pcoded-micon"><i class="feather icon-home"></i></span><span class="pcoded-mtext">DATA MASTER</span></a>
+                                    <ul class="pcoded-submenu">
+                                        {% if 'view_ppk' in request.go_permissions %}<li><a href="{% url 'index_dashboard_ppk' %}"><span class="pcoded-mtext">PROFIL</span></a></li>{% endif %}
+                                        {% if 'view_rup' in request.go_permissions %}<li><a href="{% url 'index_rup_front' %}"><span class="pcoded-mtext">RUP</span></a></li>{% endif %}
+                                    </ul>
+                                </li>
+
+                                <li class="pcoded-hasmenu active pcoded-trigger">
+                                    <a href="javascript:void(0)"><span class="pcoded-micon"><i class="feather icon-file-text"></i></span><span class="pcoded-mtext">PROSES PERMOHONAN</span></a>
+                                    <ul class="pcoded-submenu">
+                                        {% if 'view_surat' in request.go_permissions %}<li><a href="{% url 'index_front_permohonan' %}"><span class="pcoded-mtext">Permohonan PPK</span></a></li>{% endif %}
+                                        {% if 'view_surat_ai' in request.go_permissions %}<li><a href="{% url 'index_front_surat' %}"><span class="pcoded-mtext">Permohonan AI</span></a></li>{% endif %}
+                                        {% if 'view_pokmil' in request.go_permissions %}<li><a href="{% url 'index_front_pokmil' %}"><span class="pcoded-mtext">Review Dokumen</span></a></li>{% endif %}
+                                        {% if 'view_surat' in request.go_permissions %}<li><a href="{% url 'upload_surat' %}"><span class="pcoded-mtext">Surat AI</span></a></li>{% endif %}
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </nav>
+
+                    <div class="pcoded-content">
+                        <div class="pcoded-inner-content">
+                            <div class="main-body">
+                                <div class="page-wrapper">
+                                    <div class="page-body">
+
+                                        {% if messages %}
+                                            {% for message in messages %}
+                                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                                                <i class="feather {% if 'success' in message.tags %}icon-check-circle{% elif 'error' in message.tags %}icon-x-circle{% else %}icon-info{% endif %} mr-2"></i>
+                                                {{ message }}
+                                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                            </div>
+                                            {% endfor %}
+                                        {% endif %}
+
+                                        {% block content %}{% endblock %}
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'adminty/libraries/bower_components/jquery/js/jquery.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/jquery-ui/js/jquery-ui.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/popper.js/js/popper.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/bootstrap/js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/jquery-slimscroll/js/jquery.slimscroll.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/modernizr/js/modernizr.js' %}"></script>
+    <script src="{% static 'adminty/libraries/assets/js/jquery.mCustomScrollbar.concat.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/assets/js/pcoded.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/assets/js/vartical-layout.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/assets/js/script.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+
+    {% block scripts %}{% endblock %}
+    <script>setTimeout(function(){ $('.alert').fadeOut(); }, 4000);</script>
+</body>
+</html>

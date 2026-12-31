@@ -1,0 +1,248 @@
+{% extends 'base_back.html' %}
+{% load static %}
+
+{% block page_title %}Manajemen Satker{% endblock %}
+{% block breadcrumb %}Satker{% endblock %}
+
+{% block extra_head %}
+<!-- DataTables CSS -->
+<link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}">
+<style>
+    .small-box { position:relative; color:#fff; border-radius:10px; }
+    .small-box .icon { right:15px; top:50%; transform:translateY(-50%); opacity:.3; font-size:50px; position:absolute; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+    
+    <!-- 1. INFO CARD + TOOLBAR SORT -->
+    <div class="row">
+        <div class="col-xl-4 col-md-6">
+            <div class="card bg-c-blue order-card">
+                <div class="card-block">
+                    <h6 class="m-b-20">Total Satker / OPD</h6>
+                    <h2 class="text-right"><i class="feather icon-briefcase f-left"></i><span>{{ opd_list|length }}</span></h2>
+                    <p class="m-b-0">Terdata di sistem<span class="f-right" id="count-aktif-info"></span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-8 col-md-6">
+            <div class="card">
+                <div class="card-block">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted mb-1">Urutkan Nama Satker</label>
+                            <select id="sortNama" class="form-control form-control-sm">
+                                <option value="asc" selected>A - Z (Ascending)</option>
+                                <option value="desc">Z - A (Descending)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted mb-1">Filter Status</label>
+                            <select id="filterStatus" class="form-control form-control-sm">
+                                <option value="">Semua Status</option>
+                                <option value="Aktif">Aktif Saja</option>
+                                <option value="Non-Aktif">Non-Aktif Saja</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 text-right mt-3">
+                            {% if boleh_tambah %}
+                            <button type="button" class="btn btn-primary btn-sm btn-round" data-toggle="modal" data-target="#tambahopdModal">
+                                <i class="feather icon-plus"></i> Tambah OPD
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. TABEL DATA -->
+    <div class="card">
+        <div class="card-header">
+            <h5>DAFTAR SATKER</h5>
+            <span>Data Satker akan otomatis terurut berdasarkan Nama Satker A-Z. Gunakan filter untuk sorting.</span>
+        </div>
+        <div class="card-block">
+            <div class="table-responsive dt-responsive">
+                <table id="table_opd" class="table table-striped table-bordered nowrap" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th style="width:5%">No</th>
+                            <th>Kode Satker</th>
+                            <th>Nama Satker</th>
+                            <th>Jenis / KLPD</th>
+                            <th>Alamat</th>
+                            <th>Telepon</th>
+                            <th>Status</th>
+                            <th style="width:10%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for opd in opd_list %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td><code>{{ opd.kd_satker_str }}</code><br><small class="text-muted">{{ opd.kd_satker }}</small></td>
+                            <td>{{ opd.nama_satker }}</td>
+                            <td>
+                                {{ opd.jenis_satker|default:"-" }}<br>
+                                <small class="text-muted">{{ opd.nama_klpd }} ({{ opd.kd_klpd }})</small>
+                            </td>
+                            <td>{{ opd.alamat|truncatechars:40|default:"-" }}</td>
+                            <td>{{ opd.telepon|default:"-" }}</td>
+                            <td>
+                                {% if opd.status_satker == 'Aktif' %}
+                                    <label class="label label-success">Aktif</label>
+                                {% else %}
+                                    <label class="label label-default">Non-Aktif</label>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if boleh_edit %}
+                                <button type="button" class="btn btn-warning btn-mini" data-toggle="modal" data-target="#editopdModal{{ opd.id }}"><i class="feather icon-edit"></i></button>
+                                {% endif %}
+                                {% if boleh_hapus %}
+                                <button type="button" class="btn btn-danger btn-mini" data-toggle="modal" data-target="#hapusopdModal{{ opd.id }}"><i class="feather icon-trash-2"></i></button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data OPD.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODALS -->
+{% for opd in opd_list %}
+<div class="modal fade" id="editopdModal{{ opd.id }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit">
+                <input type="hidden" name="id" value="{{ opd.id }}">
+                <div class="modal-header"><h5 class="modal-title">Edit: {{ opd.nama_satker }}</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group"><label>Kode Satker</label><input type="text" class="form-control" name="kd_satker" value="{{ opd.kd_satker }}" required></div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group"><label>Kode Satker String *</label><input type="text" class="form-control" name="kd_satker_str" value="{{ opd.kd_satker_str }}" required></div>
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Nama Satker *</label><input type="text" class="form-control" name="nama_satker" value="{{ opd.nama_satker }}" required></div>
+                    <div class="form-group"><label>Alamat</label><textarea class="form-control" name="alamat" rows="2">{{ opd.alamat }}</textarea></div>
+                    <div class="row">
+                        <div class="col-md-4"><div class="form-group"><label>Telepon</label><input type="text" class="form-control" name="telepon" value="{{ opd.telepon }}"></div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Fax</label><input type="text" class="form-control" name="fax" value="{{ opd.fax }}"></div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Kodepos</label><input type="text" class="form-control" name="kodepos" value="{{ opd.kodepos }}"></div></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4"><div class="form-group"><label>Jenis Satker</label><input type="text" class="form-control" name="jenis_satker" value="{{ opd.jenis_satker }}"></div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Kode KLPD</label><input type="text" class="form-control" name="kd_klpd" value="{{ opd.kd_klpd }}"></div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Jenis KLPD</label><input type="text" class="form-control" name="jenis_klpd" value="{{ opd.jenis_klpd }}"></div></div>
+                    </div>
+                    <div class="form-group"><label>Nama KLPD</label><input type="text" class="form-control" name="nama_klpd" value="{{ opd.nama_klpd }}"></div>
+                    <div class="form-group"><label>Keterangan</label><textarea class="form-control" name="ket_satker" rows="2">{{ opd.ket_satker }}</textarea></div>
+                    <div class="form-group"><label>Status</label>
+                        <select class="form-control" name="status_satker">
+                            <option value="aktif" {% if opd.status_satker == 'aktif' %}selected{% endif %}>Aktif</option>
+                            <option value="nonaktif" {% if opd.status_satker == 'nonaktif' %}selected{% endif %}>Non-Aktif</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary btn-sm">Simpan</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="hapusopdModal{{ opd.id }}" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="hapus"><input type="hidden" name="id" value="{{ opd.id }}">
+                <div class="modal-header bg-c-pink"><h5 class="modal-title text-white">Hapus Satker</h5><button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button></div>
+                <div class="modal-body"><p>Yakin hapus <strong>{{ opd.nama_satker }}</strong> ({{ opd.kd_satker_str }}) ?</p><small class="text-danger">Tidak bisa dihapus jika masih dipakai transaksi PBJ.</small></div>
+                <div class="modal-footer"><button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-danger btn-sm">Ya, Hapus</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="tambahopdModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form method="POST">
+                {% csrf_token %}<input type="hidden" name="action" value="tambah">
+                <div class="modal-header"><h5 class="modal-title">Tambah Satker Baru</h5><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6"><div class="form-group"><label>Kode Satker *</label><input type="text" class="form-control" name="kd_satker" required placeholder="Contoh: 001"></div></div>
+                        <div class="col-md-6"><div class="form-group"><label>Kode Satker String *</label><input type="text" class="form-control" name="kd_satker_str" required placeholder="Contoh: DISKOMINFO-001"></div></div>
+                    </div>
+                    <div class="form-group"><label>Nama Satker *</label><input type="text" class="form-control" name="nama_satker" required placeholder="Dinas Komunikasi dan Informatika"></div>
+                    <div class="form-group"><label>Alamat</label><textarea class="form-control" name="alamat" rows="2"></textarea></div>
+                    <div class="row">
+                        <div class="col-md-4"><div class="form-group"><label>Telepon</label><input type="text" class="form-control" name="telepon"></div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Fax</label><input type="text" class="form-control" name="fax"></div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Kodepos</label><input type="text" class="form-control" name="kodepos"></div></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4"><div class="form-group"><label>Jenis Satker</label><input type="text" class="form-control" name="jenis_satker"></div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Kode KLPD</label><input type="text" class="form-control" name="kd_klpd"></div></div>
+                        <div class="col-md-4"><div class="form-group"><label>Jenis KLPD</label><input type="text" class="form-control" name="jenis_klpd"></div></div>
+                    </div>
+                    <div class="form-group"><label>Nama KLPD</label><input type="text" class="form-control" name="nama_klpd"></div>
+                    <div class="form-group"><label>Keterangan</label><textarea class="form-control" name="ket_satker" rows="2"></textarea></div>
+                    <div class="form-group"><label>Status</label><select class="form-control" name="status_satker"><option value="aktif" selected>Aktif</option><option value="nonaktif">Non-Aktif</option></select></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary btn-sm">Simpan Satker</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // SORT DEFAULT: Kolom ke-2 (index 2) = Nama Satker, ASC = A-Z
+    var table = $('#table_opd').DataTable({
+        "order": [[2, 'asc']],
+        "responsive": true,
+        "language": {
+            "search": "Cari:",
+            "lengthMenu": "Tampilkan _MENU_ data",
+            "zeroRecords": "Data tidak ditemukan",
+            "info": "Menampilkan _START_ - _END_ dari _MAX_ data",
+            "infoEmpty": "0 data",
+            "paginate": { "previous": "Prev", "next": "Next" }
+        }
+    });
+
+    $('#sortNama').on('change', function() {
+        table.order([2, $(this).val()]).draw();
+    });
+
+    $('#filterStatus').on('change', function() {
+        var val = $(this).val();
+        if(val){
+            table.column(6).search(val).draw();
+        } else {
+            table.column(6).search('').draw();
+        }
+    });
+});
+</script>
+{% endblock %}

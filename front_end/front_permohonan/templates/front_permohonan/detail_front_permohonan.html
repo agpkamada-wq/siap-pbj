@@ -1,0 +1,147 @@
+{% extends 'base_front.html' %}
+{% load static humanize %}
+{% block page_title %}Detail Permohonan{% endblock %}
+{% block breadcrumb %}{{ p.nomor_surat }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'adminty/libraries/bower_components/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">
+<style>
+:root{--primary:#00ACC1;--primary-dark:#00838F;--border:#e0f7fa;}
+body{background:#f0fbfc}
+.card-modern{border:0;border-radius:12px;box-shadow:0 8px 30px rgba(0,172,193,.1);overflow:hidden}
+.order-card{background:#00ACC1!important;border:0;border-radius:12px;box-shadow:0 12px 30px rgba(0,172,193,.35)}
+.table-modern thead th{background:#e0f7fa!important;color:#00838F!important;font-size:11px;font-weight:700;border-bottom:2px solid #00ACC1!important;padding:14px 16px}
+.table-modern tbody td{border-bottom:1px solid #e0f7fa!important;padding:14px 16px;font-size:13px}
+.table-modern tbody tr.row-tidak-lengkap{background:#fff8e1!important}
+.upload-revisi-box{border:1px dashed #00ACC1;background:#e0f7fa;border-radius:8px;padding:8px;margin-top:8px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+    <div class="row m-b-20"><div class="col-sm-12"><a href="{% url 'index_front_pokmil' %}" class="btn btn-default btn-sm" style="border-radius:8px"><i class="feather icon-arrow-left"></i> Kembali</a></div></div>
+    <div class="row"><div class="col-sm-12">
+        <div class="card order-card"><div class="card-block" style="padding:22px">
+            <h4 class="text-white m-b-5" style="font-weight:800">{{ p.nomor_surat }}</h4>
+            <h6 class="text-white m-b-0" style="opacity:.9">{{ p.nama_paket|truncatechars:90 }}</h6>
+        </div></div>
+    </div></div>
+
+    <div class="row"><div class="col-sm-12"><div class="card card-modern">
+        <div class="card-header" style="background:#fff;border-bottom:2px solid #e0f7fa;padding:18px 22px;display:flex;justify-content:space-between">
+            <h5><i class="feather icon-folder m-r-10" style="color:#00ACC1"></i>Dokumen Lampiran <small>({{ dokumen_list|length }} file)</small></h5>
+            <label class="m-b-0 f-11" id="checkAllWrapper"><input type="checkbox" id="checkAll"> Tandai Semua Tidak Lengkap</label>
+        </div>
+        <div class="card-block p-0">
+        <form method="POST" action="{% url 'simpan_review_dokumen' p.id %}" id="formReview">{% csrf_token %}
+            <div class="table-responsive">
+               <table class="table table-modern" style="width:100%">
+                    <thead><tr>
+                        <th width="40"><input type="checkbox" id="checkAll2"></th>
+                        <th width="40">No</th>
+                        <th width="22%">Jenis Dokumen</th>
+                        <th width="28%">File & Catatan</th>
+                        <th width="140">Status Revisi</th>
+                        <th width="160">Aksi</th>
+                    </tr></thead>
+                    <tbody>
+                        {% for d in dokumen_list %}
+                        {% with last=d.status_history.first %}
+                        <tr id="row-{{ d.id }}">
+                            <td class="text-center" style="padding-top:18px">
+                                {% if last and last.status_review != 'LENGKAP' %}
+                                    <input type="checkbox" class="check-dok" name="dokumen_ids" value="{{ d.id }}" data-jenis="{{ d.nama_dokumen|default:d.jenis_dokumen }}">
+                                {% else %}<span class="text-muted f-11">-</span>{% endif %}
+                            </td>
+                            <td class="text-center" style="padding-top:18px">{{ forloop.counter }}</td>
+                            <td><strong class="f-13">{{ d.nama_dokumen }}</strong><br><small class="text-muted f-11">{{ d.jenis_dokumen }}</small><br><small class="f-11 text-muted">{{ d.ukuran_file|filesizeformat }} • {{ d.uploaded_at|date:"d M Y" }}</small></td>
+                            <td>
+                                <div class="f-12 m-b-5"><i class="feather icon-file m-r-5"></i>{{ d.nama_file|default:"-"|truncatechars:45 }}</div>
+                                <div class="box-alasan-perfile" id="box-{{ d.id }}" style="display:none;margin-top:10px"><textarea name="alasan_{{ d.id }}" class="form-control form-control-sm" rows="2" placeholder="Alasan revisi {{ d.nama_dokumen }}..."></textarea></div>
+                                {% if last and last.status_review != 'LENGKAP' %}
+                                    <div class="m-t-10 p-2" style="background:#fff3e0;border-radius:6px;border-left:3px solid #ff9800"><small class="f-10"><b>({{ last.status_review }}):</b> {{ last.alasan }}</small></div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if last %}{% if last.status_review == 'LENGKAP' %}<span class="badge" style="background:#e0f7fa;color:#00838f;border-radius:20px">✅ Lengkap</span>{% else %}<span class="badge badge-danger" style="border-radius:20px">{{ last.status_review }}</span>{% endif %}{% else %}<span class="badge" style="background:#f1f8e9;color:#33691e;border-radius:20px">Baru</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if d.path_file %}<a href="{% url 'preview_dokumen_pendukung' d.id %}" target="_blank" class="btn btn-sm w-100" style="background:#00ACC1;color:#fff;border-radius:6px"><i class="feather icon-eye"></i> Lihat</a>{% endif %}
+                                {% if last and last.status_review != 'LENGKAP' %}
+                                    <div class="upload-revisi-box" id="upload-box-{{ d.id }}">
+                                        <label class="f-10 f-w-700" style="color:#00838F">UPLOAD REVISI</label>
+                                        <input type="file" class="form-control form-control-sm file-revisi" id="file-{{ d.id }}" data-dok-id="{{ d.id }}" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png,.zip">
+                                        <button type="button" class="btn btn-sm w-100 m-t-5 btn-upload-revisi" data-dok-id="{{ d.id }}" data-url="{% url 'upload_revisi_dokumen' d.id %}" style="background:#ff8f00;color:#fff;border-radius:6px;font-weight:700;font-size:11px"><i class="feather icon-upload"></i> Upload</button>
+                                        <small class="f-9 text-muted d-block m-t-5">Max 10MB</small>
+                                        <div class="upload-status" id="status-{{ d.id }}"></div>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endwith %}{% empty %}<tr><td colspan="6" class="text-center p-4">Belum ada dokumen</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div id="boxAction" class="p-3 text-right" style="display:none; border-top:2px solid #00ACC1; background:#f0fbfc">
+                <span class="f-12 text-muted m-r-15"><span id="jumlahTerpilih">0</span> file • <span id="listTerpilih">-</span></span>
+                <button type="submit" class="btn" style="background:#00ACC1;color:#fff;border-radius:8px;font-weight:700;padding:10px 24px;"><i class="feather icon-send"></i> Simpan & Kirim</button>
+            </div>
+        </form>
+        </div>
+    </div></div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(function(){
+    function updateBox(){
+        let terpilih = $('.check-dok:checked');
+        if(terpilih.length > 0){
+            $('#boxAction').slideDown();
+            $('#listTerpilih').text(terpilih.map(function(){ return $(this).data('jenis'); }).get().join(', '));
+            $('#jumlahTerpilih').text(terpilih.length);
+        } else { $('#boxAction').slideUp(); }
+        $('.box-alasan-perfile').hide();
+        $('.table-modern tbody tr').removeClass('row-tidak-lengkap');
+        terpilih.each(function(){
+            $('#box-'+$(this).val()).slideDown();
+            $('#row-'+$(this).val()).addClass('row-tidak-lengkap');
+        });
+    }
+    $('#checkAll, #checkAll2').on('change', function(){
+        let isChecked = $(this).is(':checked');
+        $('.check-dok').prop('checked', isChecked);
+        $('#checkAll, #checkAll2').prop('checked', isChecked);
+        updateBox();
+    });
+    $(document).on('change', '.check-dok', updateBox);
+
+    $(document).on('click', '.btn-upload-revisi', function(e){
+        e.preventDefault();
+        let btn = $(this);
+        let dokId = btn.data('dok-id');
+        let url = btn.data('url');
+        let fileInput = document.getElementById('file-' + dokId);
+        if(!fileInput || fileInput.files.length === 0){ alert('Pilih file dulu!'); return; }
+        let formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        btn.prop('disabled', true).html('⏳ Uploading...');
+        $('#status-' + dokId).html('<small style="color:#00ACC1">Sedang upload...</small>');
+        $.ajax({
+            url: url, type: 'POST', data: formData, processData: false, contentType: false,
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            success: function(res){
+                $('#status-' + dokId).html('<small style="color:green">✅ '+res.nama_file+' berhasil!</small>');
+                setTimeout(()=> location.reload(), 800);
+            },
+            error: function(xhr){
+                let msg = xhr.responseJSON? xhr.responseJSON.message : xhr.responseText;
+                $('#status-' + dokId).html('<small style="color:red">❌ '+msg+'</small>');
+            },
+            complete: function(){ btn.prop('disabled', false).html('<i class="feather icon-upload"></i> Upload'); }
+        });
+    });
+});
+</script>
+{% endblock %}

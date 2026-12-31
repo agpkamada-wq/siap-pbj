@@ -1,0 +1,38 @@
+{% extends 'base_back.html' %}
+
+{% block content %}
+<div class="pcoded-content">
+    <div class="pcoded-inner-content">
+        <div class="main-body">
+            <div class="page-wrapper">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>PDF ke Word</h5>
+                            </div>
+                            <div class="card-block text-center" style="padding: 40px;">
+                                <i class="feather icon-check-circle" style="font-size: 60px; color: #2ecc71;"></i>
+                                <h3 class="m-t-20">Berhasil di-convert!</h3>
+                                <p class="text-muted">File Word kamu sudah siap didownload</p>
+                                
+                                <div class="m-t-30">
+                                    <a href="{% url 'pdf:pdf_download' docx_name %}" class="btn btn-primary btn-lg">
+                                        <i class="feather icon-download"></i> Download {{ docx_name }}
+                                    </a>
+                                </div>
+
+                                <br><br>
+                                <a href="{% url 'pdf:pdf_to_word_view' %}" class="btn btn-outline-secondary">
+                                    Convert lagi
+                                </a>
+                                <a href="/opd/index/" class="btn btn-link">Kembali ke OPD</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

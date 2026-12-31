@@ -1,0 +1,200 @@
+{% extends 'base_lawang.html' %}
+
+{% block content %}
+<style>
+    :root{ --hijau:#059669; --danger:#DC2626; }
+    .btn-tosca{ background:linear-gradient(135deg,#059669,#10B981); border:0; color:#fff; border-radius:6px; font-weight:600; box-shadow:0 6px 16px rgba(5,150,105,.35); }
+    .btn-tosca:hover{ color:#fff; transform:translateY(-1px); box-shadow:0 10px 22px rgba(5,150,105,.40); }
+
+    .hero{ background:linear-gradient(120deg,#064E3B,#059669 55%,#34D399); border-radius:8px; padding:26px 28px; color:#fff; position:relative; overflow:hidden; box-shadow:0 14px 34px rgba(5,150,105,.35); }
+    .hero::after{ content:""; position:absolute; width:260px; height:260px; background:rgba(255,255,255,.16); right:-70px; top:-110px; transform:rotate(25deg); }
+    .hero::before{ content:""; position:absolute; width:150px; height:150px; background:rgba(255,255,255,.10); right:120px; bottom:-90px; transform:rotate(25deg); }
+    .hero>*{ position:relative; z-index:1; }
+    .stat-chip{ background:rgba(255,255,255,.16); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.25); border-radius:6px; padding:8px 16px; min-width:96px; }
+    .stat-chip b{ font-size:1.15rem; display:block; line-height:1.1; }
+    .stat-chip span{ font-size:.72rem; opacity:.9; text-transform:uppercase; letter-spacing:.05em; }
+
+    .toolbar{ background:#fff; border:1px solid #D1FAE5; border-radius:8px; padding:12px; box-shadow:0 4px 20px rgba(5,150,105,.06); }
+    .search-box{ position:relative; flex:1; min-width:220px; }
+    .search-box input{ width:100%; border:1px solid #D1FAE5; border-radius:6px; padding:10px 40px 10px 42px; background:#F0FDF9; outline:none; }
+    .search-box input:focus{ background:#fff; border-color:#059669; box-shadow:0 0 0 .25rem rgba(5,150,105,.18); }
+    .search-icon{ position:absolute; left:15px; top:50%; transform:translateY(-50%); }
+    .search-clear{ position:absolute; right:9px; top:50%; transform:translateY(-50%); width:26px; height:26px; border-radius:4px; border:0; background:#D1FAE5; color:#065F46; display:none; align-items:center; justify-content:center; cursor:pointer; }
+    .filter-btn{ border:1px solid #D1FAE5; background:#fff; color:#475569; border-radius:6px; padding:8px 16px; font-size:.85rem; font-weight:600; transition:.15s; }
+    .filter-btn:hover{ border-color:#6EE7B7; color:#059669; background:#ECFDF5; }
+    .filter-btn.active{ background:#059669; border-color:#059669; color:#fff; }
+    .filter-btn[data-filter="inactive"]:hover{ border-color:#FECACA; color:#DC2626; background:#FEF2F2; }
+    .filter-btn[data-filter="inactive"].active{ background:#DC2626; border-color:#DC2626; color:#fff; }
+
+    /* Kartu seperti produk */
+    .user-card{ border:1px solid #E5E7EB; border-radius:10px; background:#fff; overflow:hidden; transition:.2s; height:100%; }
+    .user-card:hover{ transform:translateY(-3px); box-shadow:0 12px 26px rgba(5,150,105,.16); border-color:#6EE7B7; }
+    .user-img{
+        height:150px; background:#F0FDF9; position:relative;
+        display:flex; align-items:center; justify-content:center;
+        border-bottom:1px solid #ECFDF5;
+    }
+    .user-img .initial{
+        width:84px; height:84px; border-radius:8px;
+        background:linear-gradient(135deg,#059669,#34D399); color:#fff;
+        display:flex; align-items:center; justify-content:center;
+        font-size:2.2rem; font-weight:700; text-transform:uppercase;
+        box-shadow:0 10px 22px rgba(5,150,105,.32);
+    }
+    .status-badge{ position:absolute; top:8px; right:8px; font-size:.65rem; font-weight:700; padding:3px 8px; border-radius:4px; }
+    .status-aktif{ background:#DCFCE7; color:#15803D; }
+    .status-nonaktif{ background:#FEE2E2; color:#DC2626; }
+
+    .user-body{ padding:10px 12px 12px; text-align:left; }
+    .user-name{ font-weight:600; font-size:.9rem; color:#111827; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .user-email{ font-size:.75rem; color:#6B7280; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:6px; }
+    .user-meta{ display:flex; justify-content:space-between; align-items:center; }
+    .user-date{ font-weight:700; font-size:.82rem; color:#065F46; }
+    .id-chip{ background:#ECFDF5; color:#059669; font-size:.68rem; font-weight:600; min-width:26px; height:22px; padding:0 7px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; }
+
+    .btn-action{ flex:1; border:1px solid #D1FAE5; background:#F0FDF9; color:#475569; border-radius:5px; padding:5px 0; font-size:.72rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:3px; transition:.15s; }
+    .btn-action:hover{ background:#ECFDF5; color:#059669; border-color:#6EE7B7; }
+    .btn-action-danger{ background:#FEF2F2; color:#DC2626; border-color:#FECACA; }
+    .btn-action-danger:hover{ background:#DC2626; color:#fff; border-color:#DC2626; }
+
+    .modal-content{ border:0; border-radius:8px; overflow:hidden; }
+    .modal-header-tosca{ background:linear-gradient(120deg,#064E3B,#059669); color:#fff; border:0; }
+    .form-check-input{ border-radius:3px !important; }
+    .form-check-input:checked{ background-color:#059669; border-color:#059669; }
+    .group-item{ border:1px solid #D1FAE5; border-radius:6px; padding:10px 14px; margin-bottom:8px; background:#F0FDF9; }
+    .group-item:hover{ border-color:#6EE7B7; background:#ECFDF5; }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="hero mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h3 class="fw-bold mb-1">👥 Manajemen Pengguna</h3>
+                <p class="mb-0" style="opacity:.92;">Kelola user, status aktif, dan grup akses dalam satu tempat.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="stat-chip"><b>{{ users|length }}</b><span>Total</span></div>
+                <div class="stat-chip"><b id="statActive">0</b><span>Aktif</span></div>
+                <div class="stat-chip"><b id="statInactive">0</b><span>Nonaktif</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toolbar d-flex flex-wrap gap-2 align-items-center mb-4">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchUser" placeholder="Cari username, email, atau ID..." autocomplete="off">
+            <button type="button" class="search-clear" id="clearSearch">✕</button>
+        </div>
+        <button type="button" class="filter-btn active" data-filter="all">Semua</button>
+        <button type="button" class="filter-btn" data-filter="active">Aktif</button>
+        <button type="button" class="filter-btn" data-filter="inactive">Nonaktif</button>
+        <a href="{% url 'add_user' %}" class="btn btn-tosca px-3 py-2">+ Tambah User</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show border-0" style="border-radius:6px;">
+                {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <p class="text-muted small mb-3">Menampilkan <b id="userCount">{{ users|length }}</b> user</p>
+
+    <div class="row g-2" id="userGrid">
+        {% for u in users %}
+        <div class="col-6 col-md-4 col-lg-3 col-xl-2 user-item"
+             data-search="{{ u.username|lower }} {{ u.email|lower }} {{ u.id }}"
+             data-status="{% if u.is_active %}active{% else %}inactive{% endif %}">
+            <div class="user-card">
+                <div class="user-img">
+                    <div class="initial">{{ u.username|first }}</div>
+                    {% if u.is_active %}<span class="status-badge status-aktif">Aktif</span>
+                    {% else %}<span class="status-badge status-nonaktif">Nonaktif</span>{% endif %}
+                </div>
+                <div class="user-body">
+                    <div class="user-name" title="{{ u.username }}">{{ u.username }}</div>
+                    <div class="user-email" title="{{ u.email }}">{{ u.email|default:"-" }}</div>
+                    <div class="user-meta">
+                        <span class="user-date">{{ u.date_joined|date:"d M Y" }}</span>
+                        <span class="id-chip" title="ID User">{{ u.id }}</span>
+                    </div>
+                    <div class="d-flex gap-1 mt-2 pt-2 border-top">
+                        <button type="button" class="btn-action" data-bs-toggle="modal" data-bs-target="#modalGroup{{ u.id }}">👥 Grup</button>
+                        <a href="{% url 'edit_user' u.id %}" class="btn-action">✎ Edit</a>
+                        <form action="{% url 'delete_user' u.id %}" method="POST" class="d-flex flex-fill" onsubmit="return confirm('Yakin ingin menghapus user ini?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-action btn-action-danger w-100">🗑 Hapus</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="modalGroup{{ u.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <div class="modal-header modal-header-tosca">
+                            <h5 class="modal-title fs-6">Atur Grup: <b>{{ u.username }}</b></h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-start">
+                            <p class="text-muted small">Pilih grup yang ingin diberikan kepada user ini:</p>
+                            <div style="max-height:280px; overflow-y:auto;">
+                                {% for g in groups %}
+                                <div class="group-item form-check">
+                                    <input class="form-check-input" type="checkbox" name="groups" value="{{ g.id }}" id="user_{{ u.id }}_group_{{ g.id }}" {% if g.id in u.assigned_group_ids %}checked{% endif %}>
+                                    <label class="form-check-label fw-semibold" for="user_{{ u.id }}_group_{{ g.id }}">{{ g.name }}</label>
+                                </div>
+                                {% empty %}<p class="text-muted mb-0">Belum ada grup yang tersedia.</p>{% endfor %}
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0">
+                            <button type="button" class="btn btn-outline-secondary" style="border-radius:6px;" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-tosca px-4">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12"><div class="user-card p-5 text-center text-muted">Belum ada user terdaftar.</div></div>
+        {% endfor %}
+    </div>
+
+    <div id="noResult" class="user-card p-5 text-center text-muted mt-3" style="display:none;">
+        Tidak ada user yang cocok dengan pencarian "<span id="keywordText" class="fw-semibold"></span>"
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const input=document.getElementById('searchUser'), clearBtn=document.getElementById('clearSearch'),
+          items=document.querySelectorAll('.user-item'), filterBtns=document.querySelectorAll('.filter-btn');
+    let activeFilter='all';
+    document.getElementById('statActive').textContent=document.querySelectorAll('[data-status="active"]').length;
+    document.getElementById('statInactive').textContent=document.querySelectorAll('[data-status="inactive"]').length;
+    function applyFilter(){
+        const keyword=input.value.trim().toLowerCase(); let visible=0;
+        items.forEach(item=>{
+            const show=item.dataset.search.includes(keyword) && (activeFilter==='all'||item.dataset.status===activeFilter);
+            item.style.display=show?'':'none'; if(show)visible++;
+        });
+        document.getElementById('userCount').textContent=visible;
+        clearBtn.style.display=keyword?'flex':'none';
+        document.getElementById('noResult').style.display=(visible===0&&items.length>0)?'block':'none';
+        document.getElementById('keywordText').textContent=input.value.trim();
+    }
+    input.addEventListener('input',applyFilter);
+    clearBtn.addEventListener('click',()=>{input.value='';applyFilter();input.focus();});
+    filterBtns.forEach(btn=>btn.addEventListener('click',()=>{
+        filterBtns.forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+        activeFilter=btn.dataset.filter; applyFilter();
+    }));
+});
+</script>
+{% endblock %}

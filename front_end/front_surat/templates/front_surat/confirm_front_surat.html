@@ -1,0 +1,64 @@
+{% extends 'base_back.html' %}
+{% block content %}
+<div class="row">
+  <div class="col-sm-12 col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="feather icon-check-circle text-success"></i> Cek Hasil AI</h5>
+        <span class="f-12 text-muted">Koreksi jika ada yang salah sebelum simpan</span>
+      </div>
+      <div class="card-block">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="konfirmasi" value="1">
+          <input type="hidden" name="temp_file" value="{{ temp_file }}">
+
+          <div class="form-group">
+            <label>Nomor Surat</label>
+            <input type="text" name="nomor_surat" class="form-control" value="{{ hasil.nomor_surat }}" required>
+          </div>
+
+          <div class="form-group">
+            <label>Pengirim</label>
+            <input type="text" name="pengirim" class="form-control" value="{{ hasil.pengirim }}" required>
+          </div>
+
+          <div class="row">
+            <div class="col-sm-8">
+              <div class="form-group">
+                <label>Perihal</label>
+                <input type="text" name="perihal" class="form-control" value="{{ hasil.perihal }}" required>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label>Tanggal Surat</label>
+                <input type="text" name="tanggal_surat" class="form-control" value="{{ hasil.tanggal_surat }}" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Kategori</label>
+            <select name="kategori" class="form-control">
+              <option {% if hasil.kategori == 'Delegasi' %}selected{% endif %}>Delegasi</option>
+              <option {% if hasil.kategori == 'Undangan' %}selected{% endif %}>Undangan</option>
+              <option>Umum</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Ringkasan AI</label>
+            <textarea name="ringkasan" class="form-control" rows="3">{{ hasil.ringkasan }}</textarea>
+          </div>
+
+          <div class="alert alert-light f-12">File: <a href="{{ file_url }}" target="_blank">{{ temp_file }}</a></div>
+
+          <button type="submit" class="btn btn-success"><i class="feather icon-save"></i> Simpan</button>
+          <a href="{% url 'upload_surat' %}" class="btn btn-secondary">Ulangi</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

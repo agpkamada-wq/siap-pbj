@@ -1,0 +1,56 @@
+# nama_app/kompres.py
+import os
+from django.core.exceptions import ValidationError
+from django.utils.text import slugify
+from PIL import Image
+from pypdf import PdfReader, PdfWriter
+
+def surat_upload_path(instance, filename):
+    # 1. Ambil ekstensi file dan ubah ke huruf kecil
+    ext = filename.split('.')[-1].lower()
+    
+    # 2. Whitelist ekstensi file yang diizinkan
+    allowed_extensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png']
+    if ext not in allowed_extensions:
+        raise ValidationError("Format file tidak didukung.")
+    
+    # 3. Sanitasi teks agar aman digunakan sebagai nama folder/file
+    safe_rup = slugify(str(instance.kode_rup))
+    safe_unik = slugify(str(instance.kode_unik))
+    
+    # 4. Format nama file baru: TANGGAL_KODEUNIK.ext
+    new_filename = f"{instance.tgl_file}_{safe_unik}.{ext}"
+    
+    # 5. Buat struktur folder: media/rup_//
+    folder_path = os.path.join(f"rup_{safe_rup}", safe_unik)
+    
+    return os.path.join(folder_path, new_filename)
+
+def compress_file(file_obj, ext):
+    """Fungsi helper untuk mengompres PDF atau Gambar secara otomatis"""
+    try:
+        # 1. Kompresi untuk Gambar (JPG, JPEG, PNG)
+        if ext in ['jpg', 'jpeg', 'png']:
+            img = Image.open(file_obj)
+            if img.mode in ('RGBA', 'P'):
+                img = img.convert('RGB')
+            
+            file_obj.seek(0)
+            img.save(file_obj.file, format='JPEG', quality=70, optimize=True)
+
+        # 2. Kompresi untuk PDF
+        elif ext == 'pdf':
+            reader = PdfReader(file_obj)
+            writer = PdfWriter()
+            
+            for page in reader.pages:
+                writer.add_page(page)
+            
+            writer.compress_stream_objects()
+            
+            file_obj.seek(0)
+            with open(file_obj.temporary_file_path(), 'wb') as f:
+                writer.write(f)
+                
+    except Exception as e:
+        print(f"Gagal kompresi file: {e}")

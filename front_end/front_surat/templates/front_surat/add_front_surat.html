@@ -1,0 +1,128 @@
+{% extends 'base_front.html' %}
+
+{% block page_title %}Surat Masuk{% endblock %}
+{% block breadcrumb %}Upload AI{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-sm-12 col-md-8 col-lg-6">
+    <div class="card">
+      <div class="card-header">
+        <h5>Upload Surat Masuk</h5>
+        <span class="text-muted d-block f-12 m-t-5">PDF / JPG / PNG max 50MB • Auto OCR dengan AI Gemini 2.0</span>
+      </div>
+      <div class="card-block">
+
+        <form method="post" enctype="multipart/form-data" id="formUpload">
+          {% csrf_token %}
+
+          <div id="dropZone" class="border border-dashed p-4 text-center" style="border-radius:8px; background:#f9f9f9; cursor:pointer; transition:.2s">
+            <!-- FIX: accept PDF + Image -->
+            <input type="file" name="file_surat" id="file_surat" accept=".pdf,.jpg,.jpeg,.png" required style="display:none">
+
+            <div id="stateIdle">
+              <i class="feather icon-upload-cloud f-30 text-muted"></i>
+              <h6 class="m-t-10 f-w-400">Drag & drop PDF / Foto disini</h6>
+              <p class="text-muted f-12">atau <span class="text-primary">klik untuk pilih</span></p>
+            </div>
+
+            <div id="stateFile" style="display:none">
+              <i id="fileIcon" class="feather icon-file-text f-30 text-success"></i>
+              <h6 id="fileName" class="m-t-10 f-w-600 text-truncate"></h6>
+              <small id="fileSize" class="text-muted"></small><br>
+              <a href="javascript:void(0)" id="btnRemove" class="btn btn-mini btn-outline-danger m-t-10"><i class="feather icon-x"></i> Hapus</a>
+            </div>
+          </div>
+
+          <div class="m-t-20">
+            <div class="alert alert-info background-info f-12">
+              <i class="feather icon-info"></i> <b>AI akan ekstrak:</b> Nomor Surat, Pengirim/OPD, Perihal, Tanggal, Ringkasan & Kategori.
+            </div>
+          </div>
+
+          <div class="m-t-20">
+            <button type="submit" id="btnUpload" class="btn btn-primary btn-block">
+              <i class="feather icon-cpu"></i> <span>Upload & Baca AI</span>
+            </button>
+            <a href="{% url 'daftar_surat' %}" class="btn btn-outline-secondary btn-block m-t-10"><i class="feather icon-list"></i> Lihat Daftar</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+#dropZone:hover{ background:#fff!important; border-color:#448aff!important; }
+#dropZone.dragover{ background:#e3f2fd!important; border-color:#448aff!important; }
+</style>
+
+<script>
+const input = document.getElementById('file_surat');
+const zone = document.getElementById('dropZone');
+const idle = document.getElementById('stateIdle');
+const fileSt = document.getElementById('stateFile');
+const fName = document.getElementById('fileName');
+const fSize = document.getElementById('fileSize');
+const fIcon = document.getElementById('fileIcon');
+const btnUpload = document.getElementById('btnUpload');
+const btnRemove = document.getElementById('btnRemove');
+
+function fmt(b){ return b>1024*1024? (b/1024/1024).toFixed(2)+' MB' : (b/1024).toFixed(0)+' KB'; }
+
+function showFile(f){
+  if(!f) return;
+  // FIX: izinkan PDF dan Image
+  const allowed = ['application/pdf','image/jpeg','image/png','image/jpg'];
+  if(!allowed.includes(f.type) &&!f.name.match(/\.(pdf|jpg|jpeg|png)$/i)){
+    alert('Hanya PDF, JPG, PNG yang diperbolehkan'); return;
+  }
+  if(f.size > 50*1024*1024){ alert('File lebih dari 50MB'); return; }
+
+  fName.textContent = f.name;
+  fSize.textContent = fmt(f.size) + ' • ' + (f.type.includes('pdf')? 'PDF' : 'Foto Scan - OCR');
+  fIcon.className = f.type.includes('pdf')? 'feather icon-file-text f-30 text-primary' : 'feather icon-image f-30 text-warning';
+
+  idle.style.display='none';
+  fileSt.style.display='block';
+  zone.style.borderColor = '#448aff';
+}
+
+zone.addEventListener('click', () => input.click());
+
+input.addEventListener('change', e => {
+  if(e.target.files[0]) showFile(e.target.files[0]);
+});
+
+btnRemove.addEventListener('click', e => {
+  e.stopPropagation();
+  e.preventDefault();
+  input.value='';
+  idle.style.display='block';
+  fileSt.style.display='none';
+  zone.style.borderColor = '';
+});
+
+['dragenter','dragover'].forEach(ev => {
+  zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('dragover'); });
+});
+['dragleave','drop'].forEach(ev => {
+  zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('dragover'); });
+});
+zone.addEventListener('drop', e => {
+  const f = e.dataTransfer.files[0];
+  if(f){
+    const dt = new DataTransfer();
+    dt.items.add(f);
+    input.files = dt.files;
+    showFile(f);
+  }
+});
+
+document.getElementById('formUpload').addEventListener('submit', function(){
+  btnUpload.disabled = true;
+  btnUpload.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> AI sedang membaca...';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends 'base_front.html' %}
+
+{% block page_title %}Pejabat Pembuat Komitmen {% endblock %}
+{% block breadcrumb %}Tambah PPK{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0 fs-5"><i class="bi bi-person-plus-fill me-2"></i>Pejabat Pembuat Komitmen</h4>
+                </div>
+                <div class="card-body p-4">
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST" enctype="multipart/form-data" id="formppk">
+                        {% csrf_token %}
+                        
+                        <!-- Informasi Akun (Untuk mengisi relasi user_id) -->
+                        <h6 class="text-primary fw-bold mb-3"><i class="bi bi-shield-lock me-1"></i> Informasi Akun Login (User)</h6>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="username" class="form-label fw-bold">Username <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan Username" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="email" class="form-label fw-bold">Email Akun <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="user@example.com" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="password" class="form-label fw-bold">Password <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="********" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword" title="Tampilkan/Sembunyikan Password">
+                                        <i class="bi bi-eye" id="eyeIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Informasi Biodata ppk sesuai kolom database -->
+                        <h6 class="text-primary fw-bold mb-3"><i class="bi bi-person-badge me-1"></i> Informasi Biodata </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nip" class="form-label fw-bold">NIP <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nip" name="nip" placeholder="Nomor Induk Pegawai" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="nama" class="form-label fw-bold">Nama Lengkap <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nama" name="nama" placeholder="Nama Lengkap" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="opd_id" class="form-label fw-bold">Satker / OPD <span class="text-danger">*</span></label>
+                                <select class="form-select" id="opd_id" name="opd_id" required>
+                                    <option value="" disabled>-- Pilih OPD / Satker --</option>
+                                    {% for opd in opd_list %}
+                                        <option value="{{ opd.id }}" {% if 'Biro Pengadaan Barang dan Jasa' in opd.nama_opd %}selected{% endif %}>
+                                            {{ opd.nama_opd }} ({{ opd.kode_opd }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="jabatan" class="form-label">Nomor SK</label>
+                                <input type="text" class="form-control" id="nomor_sk" name="nomor_sk" placeholder="Nama SK"required>
+                            </div>
+                           
+                            <div class="col-md-6 mb-3">
+                                <label for="no_hp" class="form-label">No HP / Telp</label>
+                                <input type="text" class="form-control" id="no_hp" name="no_hp" placeholder="08123456789">
+                            </div>
+                            
+                            <!-- Upload Foto dengan Pratinjau Dinamis -->
+                            <div class="col-md-6 mb-3">
+                                <label for="foto" class="form-label">Foto</label>
+                                <input type="file" class="form-control" id="foto" name="foto" accept="image/*" onchange="previewImage(event)">
+                                <div class="mt-2 text-start">
+                                    <img id="imagePreview" src="#" alt="Pratinjau Foto" class="rounded border d-none shadow-sm" style="width: 70px; height: 70px; object-fit: cover;">
+                                </div>
+                            </div>
+
+                           <div class="col-md-6 mb-3">
+                                <label for="status" class="form-label fw-bold">Status ppk</label>
+                                <select class="form-select" id="status" name="status">
+                                    <option value="aktif" selected>Aktif</option>
+                                    <option value="nonaktif">Non-Aktif</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-4 border-top mt-3">
+                            <a href="{% url 'index_admin' %}" class="btn btn-outline-secondary px-4">BATAL</a>
+                            <button type="submit" class="btn btn-primary px-4" id="submitBtn">
+                                <i class="bi bi-save me-1"></i> SIMPAN
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Skrip Interaktif untuk Dinamisasi Tampilan -->
+<script>
+    // 1. Fitur Toggle Show/Hide Password
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    togglePassword.addEventListener('click', function () {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        eyeIcon.classList.toggle('bi-eye');
+        eyeIcon.classList.toggle('bi-eye-slash');
+    });
+
+    // 2. Fitur Live Image Preview
+    function previewImage(event) {
+        const reader = new FileReader();
+        reader.onload = function(){
+            const output = document.getElementById('imagePreview');
+            output.src = reader.result;
+            output.classList.remove('d-none');
+        };
+        if(event.target.files[0]) {
+            reader.readAsDataURL(event.target.files[0]);
+        }
+    }
+
+    // 3. Efek Loading pada Tombol saat Form Disubmit
+    document.getElementById('formppk').addEventListener('submit', function () {
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Menyimpan...`;
+    });
+</script>
+{% endblock %}

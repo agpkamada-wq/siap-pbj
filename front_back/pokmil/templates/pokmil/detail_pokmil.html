@@ -1,0 +1,146 @@
+{% extends 'base_back.html' %}
+{% load humanize %}
+{% block title %}Detail {{ row.pokmil.kode_pokmil }}{% endblock %}
+{% block content %}
+<style>
+  :root{--green:#00A693;--ink:#0f172a}
+  .hero{border-radius:28px;background:radial-gradient(120% 120% at 0% 0%,#0fb5a0 0%,#00A693 40%,#007a67 100%);color:#fff;overflow:hidden;position:relative;box-shadow:0 20px 40px rgba(0,166,147,.3)}
+  .hero::after{content:'';position:absolute;right:-80px;top:-80px;width:280px;height:280px;background:rgba(255,255,255,.12);border-radius:50%;filter:blur(2px)}
+  .hero-glass{background:rgba(0,0,0,.18);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.15);border-radius:20px}
+  .exec-card{border:0;border-radius:20px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+  .label{font-size:10px;letter-spacing:.8px;font-weight:700;color:#94a3b8;text-transform:uppercase}
+  .avatar{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;background:linear-gradient(135deg,#0f172a,#334155);color:#fff}
+  .avatar.ketua{background:linear-gradient(135deg,#ef4444,#991b1b)}
+  .avatar.sekretaris{background:linear-gradient(135deg,#3b82f6,#1e3a8a)}
+  .timeline{position:relative;padding-left:28px}
+  .timeline::before{content:'';position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:#eef2f7;border-radius:10px}
+  .dot{position:absolute;left:0;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--green);box-shadow:0 0 0 4px rgba(0,166,147,.15)}
+  .pill{border-radius:100px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.3px}
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <a href="{% url 'index_pokmil' %}" class="btn btn-light rounded-pill px-4 shadow-sm"><i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar</a>
+  <div class="d-flex gap-2">
+    <a href="{% url 'edit_pokmil' row.id %}" class="btn btn-white bg-white border shadow-sm btn-sm rounded-pill px-4 fw-bold"><i class="bi bi-pencil-square me-1"></i> Edit</a>
+    <button class="btn btn-dark btn-sm rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#hapusModal"><i class="bi bi-trash me-1"></i> Hapus</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero p-4 p-md-4 mb-4">
+  <div class="d-flex justify-content-between align-items-start position-relative" style="z-index:2">
+    <div>
+      <div class="d-flex gap-2 align-items-center mb-2">
+        <span class="badge bg-white text-dark rounded-pill px-3">{{ row.status }}</span>
+        <span class="badge bg-black bg-opacity-25 text-white border border-white border-opacity-25 rounded-pill">{{ row.pokmil.anggotas.all|length }} Anggota</span>
+      </div>
+      <h4 class="fw-bold mb-1" style="letter-spacing:-.6px">{{ row.pokmil.kode_pokmil }} • {{ row.pokmil.nama_pokmil }}</h4>
+      <div class="small opacity-75">Penugasan #{{ row.id }} • {{ row.tanggal_penugasan|date:"d F Y" }} • {{ row.surat_permohonan.nomor_surat }}</div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-4 position-relative" style="z-index:2">
+    <div class="col-md-8">
+      <div class="hero-glass p-3">
+        <div class="label text-white-50 mb-2">NAMA PAKET</div>
+        <div class="fw-bold fs-6" style="line-height:1.4">{{ row.surat_permohonan.nama_paket }}</div>
+        <div class="d-flex gap-3 mt-3">
+          <div><div class="label text-white-50">SATKER</div><div class="small fw-semibold">{{ row.surat_permohonan.nama_satker|default:"-" }}</div></div>
+          <div><div class="label text-white-50">PPK</div><div class="small fw-semibold">{{ row.surat_permohonan.nama_ppk|default:"-" }}</div></div>
+          <div><div class="label text-white-50">TGL SURAT</div><div class="small fw-semibold">{{ row.surat_permohonan.tanggal_surat|date:"d M Y"|default:"-" }}</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="row g-2">
+        <div class="col-6"><div class="bg-white rounded-4 p-3 h-100"><div class="label">PAGU</div><div class="fw-bold text-dark">Rp {{ row.surat_permohonan.pagu|default:row.surat_permohonan.pagu_final|default:0|intcomma }}</div></div></div>
+        <div class="col-6"><div class="bg-dark rounded-4 p-3 h-100 text-white"><div class="label text-white-50">HPS</div><div class="fw-bold">Rp {{ row.surat_permohonan.hps|default:row.surat_permohonan.hps_final|default:0|intcomma }}</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="exec-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-journal-text me-2 text-success"></i>Informasi Penugasan</h6>
+        {% if row.akses_reviews.all|length == 0 %}
+          <a href="{% url 'kirim_review' row.id %}" class="btn btn-dark btn-sm rounded-pill px-3"><i class="bi bi-send me-1"></i>Kirim ke Pokmil</a>
+        {% else %}
+          <div class="d-flex gap-2">
+            <span class="pill bg-success bg-opacity-10 text-success border border-success border-opacity-25">{{ row.akses_reviews.all|length }} Terkirim</span>
+            <a href="{% url 'batal_kirim_review' row.id %}" class="btn btn-outline-danger btn-sm rounded-pill" onclick="return confirm('Batal kirim?')"><i class="bi bi-x-circle"></i> Batal</a>
+          </div>
+        {% endif %}
+      </div>
+      <div class="timeline">
+        <div class="position-relative mb-4"><div class="dot" style="top:0"></div><div class="label">Tanggal Penugasan</div><div class="fw-semibold">{{ row.tanggal_penugasan|date:"d F Y" }}</div></div>
+        <div class="position-relative mb-4"><div class="dot" style="top:0"></div><div class="label">Nomor SPT / Kode Pokmil</div><div class="fw-semibold">{{ row.pokmil.kode_pokmil }}</div></div>
+        <div class="position-relative"><div class="dot" style="top:0"></div><div class="label">Catatan</div><div class="p-3 bg-light rounded-4 small">{{ row.catatan|default:"Tidak ada catatan" }}</div></div>
+      </div>
+    </div>
+
+    <div class="exec-card p-0 overflow-hidden">
+      <div class="p-4 pb-2 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">Akses Review</h6>
+        <small class="text-muted">{{ row.akses_reviews.all|length }} akses</small>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light"><tr class="small text-muted"><th class="ps-4">Nama Pegawai</th><th>Status Kirim</th><th>Status Review</th><th class="text-end pe-4">Tgl Kirim</th></tr></thead>
+          <tbody>
+            {% for akses in row.akses_reviews.all %}
+            <tr>
+              <td class="ps-4"><div class="d-flex gap-2 align-items-center"><div class="avatar" style="width:34px;height:34px;font-size:11px">{{ akses.anggota.pegawai.nama|slice:":1" }}</div><div><div class="fw-semibold small">{{ akses.anggota.pegawai.nama }}</div><div class="small text-muted" style="font-size:11px">{{ akses.anggota.peran|upper }}</div></div></div></td>
+              <td>{% if akses.status_kirim == 'kirim' %}<span class="pill bg-success text-white">KIRIM</span>{% else %}<span class="pill bg-warning text-dark">BELUM</span>{% endif %}</td>
+              <td>{% if akses.status_review == 'sudah_review' %}<span class="pill bg-dark text-white">SELESAI</span>{% else %}<span class="pill bg-light text-muted border">MENUNGGU</span>{% endif %}</td>
+              <td class="text-end pe-4 small text-muted">{{ akses.tgl_kirim|date:"d-m-Y H:i"|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Belum ada akses, klik Kirim ke Pokmil</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="exec-card p-0 overflow-hidden">
+      <div class="p-4 pb-3 d-flex justify-content-between align-items-center border-bottom">
+        <h6 class="fw-bold mb-0"><i class="bi bi-people me-2"></i>Anggota Pokmil</h6>
+        <span class="badge bg-dark rounded-pill">{{ row.pokmil.anggotas.all|length }}</span>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for anggota in row.pokmil.anggotas.all %}
+        <div class="list-group-item d-flex justify-content-between align-items-center py-3 px-4 border-0 border-bottom" style="border-color:#f1f5f9!important">
+          <div class="d-flex gap-3 align-items-center">
+            <div class="avatar {{ anggota.peran }}">{{ anggota.pegawai.nama|slice:":1"|upper }}</div>
+            <div><div class="fw-bold small" style="letter-spacing:-.2px">{{ anggota.pegawai.nama }}</div><div class="small text-muted" style="font-size:11px">{{ anggota.pegawai.nip|default:"-" }}</div></div>
+          </div>
+          <span class="pill {% if anggota.peran == 'ketua' %}bg-danger text-white{% elif anggota.peran == 'sekretaris' %}bg-primary text-white{% else %}bg-light text-dark border{% endif %}">{{ anggota.peran|upper }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="exec-card mt-3 p-3 d-flex justify-content-between align-items-center">
+      <div><div class="label">Total HPS Paket</div><div class="fw-bold fs-5">Rp {{ row.surat_permohonan.hps|default:0|intcomma }}</div></div>
+      <div class="bg-success bg-opacity-10 text-success rounded-4 p-3"><i class="bi bi-cash-stack fs-4"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="hapusModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-0"><h6 class="fw-bold mb-0">Hapus Penugasan?</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body small text-muted">Yakin hapus <b class="text-dark">{{ row.pokmil.kode_pokmil }}</b> untuk paket <b class="text-dark">{{ row.surat_permohonan.nama_paket|truncatechars:60 }}</b>?</div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Batal</button>
+        <form action="{% url 'delete_pokmil' row.pokmil.id %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-danger rounded-pill px-4">Ya, Hapus</button></form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

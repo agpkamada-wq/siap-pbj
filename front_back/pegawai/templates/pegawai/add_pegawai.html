@@ -1,0 +1,151 @@
+{% extends 'base_back.html' %}
+{% load static %}
+
+{% block page_title %}Tambah Personil{% endblock %}
+{% block breadcrumb %}Tambah Pegawai{% endblock %}
+
+{% block content %}
+<div class="page-body">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="feather icon-user-plus m-r-10"></i>Form Tambah Personil</h5>
+                    <span>Isi data akun login dan biodata kedinasan dengan lengkap.</span>
+                </div>
+                <div class="card-block">
+                    <form method="POST" enctype="multipart/form-data" id="formPegawai">
+                        {% csrf_token %}
+
+                        <h6 class="f-w-600 m-b-20 text-c-blue"><i class="feather icon-lock m-r-5"></i> Informasi Akun Login (User)</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Username <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="username" name="username" placeholder="Masukkan Username" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Email Akun <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="email" name="email" placeholder="user@example.com" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Password <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="password" name="password" placeholder="********" required>
+                                        <div class="input-group-append">
+                                            <button class="btn btn-secondary" type="button" id="togglePassword"><i class="feather icon-eye" id="eyeIcon"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <h6 class="f-w-600 m-b-20 text-c-blue"><i class="feather icon-briefcase m-r-5"></i> Informasi Biodata & Kedinasan</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>NIP <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="nip" name="nip" placeholder="Nomor Induk Pegawai" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Nama Lengkap <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="nama" name="nama" placeholder="Nama lengkap pegawai" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Satker / OPD <span class="text-danger">*</span></label>
+                                    <select class="form-control" id="opd_id" name="opd_id" required>
+                                        <option value="" disabled selected>-- Pilih OPD / Satker --</option>
+                                        {% for opd in opd_list %}
+                                        <option value="{{ opd.id }}" {% if 'Biro Pengadaan Barang dan Jasa' in opd.nama_satker %}selected{% endif %}>
+                                            {{ opd.nama_satker }} ({{ opd.kd_satker_str }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Jabatan</label>
+                                    <input type="text" class="form-control" id="jabatan" name="jabatan" value="JFPBJ Ahli Muda">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>No HP / Telp</label>
+                                    <input type="text" class="form-control" id="no_hp" name="no_hp" placeholder="08123456789">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Status Pegawai</label>
+                                    <select class="form-control" id="status" name="status">
+                                        <option value="aktif" selected>Aktif</option>
+                                        <option value="nonaktif">Non-Aktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Foto Pegawai</label>
+                                    <input type="file" class="form-control" id="foto" name="foto" accept="image/*" onchange="previewImage(event)">
+                                    <div class="mt-2">
+                                        <img id="imagePreview" src="#" alt="Preview" class="img-radius d-none" style="width:70px;height:70px;object-fit:cover;border:1px solid #ddd">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-right mt-4">
+                            <a href="{% url 'index_pegawai' %}" class="btn btn-default btn-sm m-r-10"><i class="feather icon-x"></i> Batal</a>
+                            <button type="submit" class="btn btn-primary btn-sm" id="submitBtn"><i class="feather icon-save"></i> Simpan Pegawai</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Toggle Password
+document.getElementById('togglePassword').addEventListener('click', function () {
+    var input = document.getElementById('password');
+    var icon = document.getElementById('eyeIcon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'feather icon-eye-off';
+    } else {
+        input.type = 'password';
+        icon.className = 'feather icon-eye';
+    }
+});
+// Preview Foto
+function previewImage(event) {
+    var reader = new FileReader();
+    reader.onload = function(){
+        var output = document.getElementById('imagePreview');
+        output.src = reader.result;
+        output.classList.remove('d-none');
+    };
+    if(event.target.files[0]){ reader.readAsDataURL(event.target.files[0]); }
+}
+// Loading Button
+document.getElementById('formPegawai').addEventListener('submit', function () {
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan...';
+});
+</script>
+{% endblock %}

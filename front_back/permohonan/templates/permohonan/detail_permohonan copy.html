@@ -1,0 +1,144 @@
+{% extends 'base_back.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Detail Permohonan{% endblock %}
+{% block breadcrumb %}{{ p.nomor_surat }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+
+    <!-- ACTION BUTTON -->
+    <div class="row m-b-20">
+        <div class="col-sm-12">
+            <a href="{% url 'index_permohonan' %}" class="btn btn-default btn-sm"><i class="feather icon-arrow-left"></i> Kembali</a>
+            <a href="{% url 'edit_permohonan' p.id %}" class="btn btn-primary btn-sm m-l-10"><i class="feather icon-edit-2"></i> Edit</a>
+        </div>
+    </div>
+
+    <!-- HERO ADMINTY -->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card bg-c-blue order-card">
+                <div class="card-block">
+                    <h6 class="m-b-10">
+                        {% if p.status_alur == "Disetujui" %}<label class="label label-success">{{ p.status_alur }}</label>
+                        {% elif p.status_alur == "Ditolak" %}<label class="label label-danger">{{ p.status_alur }}</label>
+                        {% elif p.status_alur == "Diverifikasi" %}<label class="label label-primary">{{ p.status_alur }}</label>
+                        {% else %}<label class="label label-warning">{{ p.status_alur|default:"Diajukan" }}</label>{% endif %}
+                    </h6>
+                    <h4 class="text-white">{{ p.nomor_surat }} - {{ p.nama_paket|truncatechars:80 }}</h4>
+                    <p class="m-b-0"><i class="feather icon-calendar"></i> {{ p.tanggal_surat|date:"d F Y" }} • {{ p.ppk.nama|default:"-" }} (NIP: {{ p.ppk.nip|default:"-" }})</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- KIRI -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="feather icon-file-text m-r-10"></i>Informasi Paket</h5>
+                </div>
+                <div class="card-block">
+                    <div class="row">
+                        <div class="col-md-6"><div class="form-group"><label class="f-w-600 f-12 text-muted">NOMOR SURAT</label><p class="f-w-600">{{ p.nomor_surat }}</p></div></div>
+                        <div class="col-md-6"><div class="form-group"><label class="f-w-600 f-12 text-muted">TANGGAL SURAT</label><p class="f-w-600">{{ p.tanggal_surat|date:"d F Y" }}</p></div></div>
+                        <div class="col-md-12"><div class="form-group"><label class="f-w-600 f-12 text-muted">NAMA PAKET</label><p class="f-w-600 f-16">{{ p.nama_paket }}</p><code>{{ p.kd_rup.kd_rup|default:p.kd_rup|default:"-" }}</code></div></div>
+                        <div class="col-md-6"><div class="form-group"><label class="f-w-600 f-12 text-muted">PPK</label><p class="f-w-600 m-b-0">{{ p.ppk.nama }}</p><small class="text-muted">NIP: {{ p.ppk.nip }}</small></div></div>
+                        <div class="col-md-6"><div class="form-group"><label class="f-w-600 f-12 text-muted">KODE RUP</label><p class="f-w-600">{{ p.kd_rup.kd_rup|default:p.kd_rup|default:"-" }}</p></div></div>
+                        <div class="col-md-12"><div class="form-group"><label class="f-w-600 f-12 text-muted">PERIODE PEMILIHAN</label><p class="f-w-600">{{ p.kd_rup.tgl_awal_pemilihan|default:"-" }} s/d {{ p.kd_rup.tgl_akhir_pemilihan|default:"-" }}</p></div></div>
+                        {% if p.uraian %}
+                        <div class="col-md-12"><div class="form-group"><label class="f-w-600 f-12 text-muted">URAIAN PEKERJAAN</label><p>{{ p.uraian }}</p></div></div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="feather icon-folder m-r-10"></i>Dokumen Pendukung ({{ dokumen_list|length }})</h5>
+                    <span>Total file terupload untuk permohonan ini</span>
+                </div>
+                <div class="card-block">
+                    <div class="table-responsive dt-responsive">
+                        <table id="dokTable" class="table table-striped table-bordered nowrap" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Nama Dokumen</th>
+                                    <th>Jenis</th>
+                                    <th>File</th>
+                                    <th>Ukuran</th>
+                                    <th>Upload</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in dokumen_list %}
+                                <tr>
+                                    <td>{{ d.id }}</td>
+                                    <td><strong class="f-12">{{ d.nama_dokumen }}</strong><br><small class="text-muted f-10">surat_id: {{ d.surat_permohonan_id }}</small></td>
+                                    <td><label class="label label-inverse">{{ d.jenis_dokumen|default:"-" }}</label></td>
+                                    <td><i class="feather icon-file"></i> {{ d.nama_file }}<br><small class="text-muted">{{ d.path_file|truncatechars:40 }}</small></td>
+                                    <td>{{ d.ukuran_file|filesizeformat }}<br><small class="text-muted">{{ d.ekstensi|upper }}</small></td>
+                                    <td><small>{{ d.uploaded_at|date:"d M Y H:i" }}</small></td>
+                                    <td>
+                                        <a href="{{ d.path_file }}" target="_blank" class="btn btn-info btn-mini" title="Lihat"><i class="feather icon-eye"></i></a>
+                                        <a href="{{ d.path_file }}" download class="btn btn-default btn-mini" title="Download"><i class="feather icon-download"></i></a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="7" class="text-center text-muted p-4"><i class="feather icon-inbox f-30 d-block m-b-10"></i>Belum ada dokumen pendukung</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KANAN -->
+        <div class="col-lg-4">
+            <div class="card bg-c-green order-card">
+                <div class="card-block">
+                    <h6 class="m-b-10 text-white">PAGU ANGGARAN</h6>
+                    <h3 class="text-right text-white"><i class="feather icon-dollar-sign f-left"></i>Rp {{ p.pagu|floatformat:0|intcomma }}</h3>
+                    <p class="m-b-0">Pagu paket</p>
+                </div>
+            </div>
+            <div class="card bg-c-yellow order-card">
+                <div class="card-block">
+                    <h6 class="m-b-10 text-white">HPS</h6>
+                    <h4 class="text-right text-white"><i class="feather icon-tag f-left"></i>Rp {{ p.hps|floatformat:0|intcomma }}</h4>
+                    <p class="m-b-0">Harga Perkiraan Sendiri</p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header bg-c-blue"><h5 class="text-white"><i class="feather icon-activity"></i> Status Alur</h5></div>
+                <div class="card-block text-center">
+                    <h4 class="f-w-600 m-b-5">{{ p.status_alur }}</h4>
+                    <small class="text-muted d-block">surat_permohonan_id: {{ p.id }}</small>
+                    <hr>
+                    <small class="text-muted">{{ p.nama_satker|default:"-" }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(function(){
+    if($('#dokTable').length && !$.fn.DataTable.isDataTable('#dokTable')){
+        $('#dokTable').DataTable({ responsive: true, pageLength: 10, language:{search:"Cari:", lengthMenu:"Tampilkan _MENU_", info:"_START_ - _END_ dari _TOTAL_"} });
+    }
+});
+</script>
+{% endblock %}

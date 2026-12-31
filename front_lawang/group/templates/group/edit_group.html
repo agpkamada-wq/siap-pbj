@@ -1,0 +1,70 @@
+{% extends 'base_lawang.html' %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-dark py-3">
+                    <h4 class="mb-0 fs-5">Edit Grup: {{ group.name }}</h4>
+                </div>
+                <div class="card-body p-4">
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-bold">Nama Grup <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ group.name }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label fw-bold mb-0">Pilih Hak Akses (Permissions)</label>
+                                <!-- MENAMPILKAN JUMLAH PERMISSION YANG DIPILIH -->
+                                <span class="badge bg-warning">Terpilih: {{ assigned_permission_ids|length }} dari {{ permissions|length }}</span>
+                            </div>
+                            
+                            <div class="border p-3 rounded bg-white" style="max-height: 280px; overflow-y: auto;">
+                                {% for perm in permissions %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" name="permissions" value="{{ perm.id }}" id="perm_{{ perm.id }}" {% if perm.id in assigned_permission_ids %}checked{% endif %}>
+                                    
+                                    <label class="form-check-label" for="perm_{{ perm.id }}">
+                                        {% if "Can add" in perm.name %}
+                                            Dapat menambah {{ perm.name|slice:"9:" }}
+                                        {% elif "Can change" in perm.name %}
+                                            Dapat mengubah {{ perm.name|slice:"11:" }}
+                                        {% elif "Can delete" in perm.name %}
+                                            Dapat menghapus {{ perm.name|slice:"11:" }}
+                                        {% elif "Can view" in perm.name %}
+                                            Dapat melihat {{ perm.name|slice:"9:" }}
+                                        {% else %}
+                                            {{ perm.name }}
+                                        {% endif %}
+                                        <span class="text-muted small">({{ perm.codename }})</span>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <a href="{% url 'index_group' %}" class="btn btn-outline-secondary px-4">Batal</a>
+                            <button type="submit" class="btn btn-warning px-4">Perbarui Grup</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

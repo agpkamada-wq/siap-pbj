@@ -1,0 +1,162 @@
+{% extends 'base_front.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Rencana Umum Pengadaan (RUP){% endblock %}
+{% block breadcrumb %}Data RUP{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+
+    <!-- 1. 1 CARD + SYNC INFO - STANDAR ADMINTY -->
+    <div class="row">
+        <div class="col-xl-4 col-md-6">
+            <div class="card bg-c-blue order-card">
+                <div class="card-block">
+                    <h6 class="m-b-20">Total Paket RUP</h6>
+                    <h2 class="text-right"><i class="feather icon-package f-left"></i><span>{{ rup_list|length }}</span></h2>
+                    <p class="m-b-0">Data dari Inaproc<span class="f-right">RUP</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-8 col-md-6">
+            <div class="card">
+                <div class="card-block">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <p class="text-muted m-b-0 f-12">Daftar paket Rencana Umum Pengadaan (RUP) dari sistem Inaproc.</p>
+                            <div class="m-t-10">
+                                {% if last_sync %}
+                                    <label class="label label-success"><i class="feather icon-check-circle"></i> Terakhir Sinkron: {{ last_sync|date:"d M Y H:i" }}</label>
+                                {% else %}
+                                    <label class="label label-warning">Belum Pernah Sinkron</label>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-5 text-right">
+                            <a href="{% url 'add_sinkronisasi_api' %}" class="btn btn-success btn-sm">
+                                <i class="feather icon-download-cloud"></i> Sinkronisasi API
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. TABEL RUP ADMINTY -->
+    <div class="card">
+        <div class="card-header">
+            <h5>DAFTAR PAKET RUP</h5>
+            <span>Kelola data paket RUP. Klik Detail untuk lihat lengkap.</span>
+        </div>
+        <div class="card-block">
+            <div class="table-responsive dt-responsive">
+                <table id="rupTable" class="table table-striped table-bordered nowrap" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th width="5%">#</th>
+                            <th>Kode & Tahun</th>
+                            <th width="25%">Nama Paket & Satker</th>
+                            <th>Jenis</th>
+                            <th>Pagu</th>
+                            <th>Metode</th>
+                            <th>PPK</th>
+                            <th width="8%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rup in rup_list %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <code>{{ rup.kd_rup }}</code><br>
+                                <small class="text-muted"><i class="feather icon-calendar f-12"></i> {{ rup.tahun_anggaran|default:"-" }}</small>
+                            </td>
+                            <td>
+                                <h6 class="m-b-0 f-12 text-c-blue" style="white-space: normal;">{{ rup.nama_paket|default:"-"|truncatechars:60 }}</h6>
+                                <small class="text-muted"><i class="feather icon-home f-12"></i> {{ rup.nama_satker|default:"-"|truncatechars:40 }}</small>
+                            </td>
+                            <td><label class="label label-inverse">{{ rup.jenis_pengadaan|default:"-" }}</label></td>
+                            <td><strong>Rp {{ rup.pagu|floatformat:0|intcomma|default:"0" }}</strong></td>
+                            <td><label class="label label-success">{{ rup.metode_pengadaan|default:"-" }}</label></td>
+                            <td>
+                                <small class="f-w-600">{{ rup.nama_ppk|default:"-" }}</small><br>
+                                <small class="text-muted">NIP: {{ rup.nip_ppk|default:"-" }}</small>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-info btn-mini" data-toggle="modal" data-target="#detailModal{{ forloop.counter }}" title="Detail"><i class="feather icon-eye"></i> Detail</button>
+                            </td>
+                        </tr>
+
+                        <!-- MODAL DETAIL ADMINTY BS4 -->
+                        <div class="modal fade" id="detailModal{{ forloop.counter }}" tabindex="-1" role="dialog">
+                            <div class="modal-dialog modal-lg" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-c-blue">
+                                        <h5 class="modal-title text-white"><i class="feather icon-info"></i> Detail RUP: {{ rup.kd_rup }}</h5>
+                                        <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row">
+                                            <div class="col-md-12 m-b-20"><strong>Nama Paket:</strong><br>{{ rup.nama_paket }}</div>
+                                            <div class="col-md-6">
+                                                <div class="form-group"><label>Kode RUP</label><input class="form-control" value="{{ rup.kd_rup }}" disabled></div>
+                                                <div class="form-group"><label>Tahun Anggaran</label><input class="form-control" value="{{ rup.tahun_anggaran }}" disabled></div>
+                                                <div class="form-group"><label>Nama KLPD / Satker</label><input class="form-control" value="{{ rup.nama_klpd|default:rup.nama_satker }}" disabled></div>
+                                                <div class="form-group"><label>Jenis Pengadaan</label><input class="form-control" value="{{ rup.jenis_pengadaan }}" disabled></div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group"><label>Pagu</label><input class="form-control" value="Rp {{ rup.pagu|floatformat:0|intcomma }}" disabled></div>
+                                                <div class="form-group"><label>Metode</label><input class="form-control" value="{{ rup.metode_pengadaan }}" disabled></div>
+                                                <div class="form-group"><label>Volume</label><input class="form-control" value="{{ rup.volume_pekerjaan|default:'-' }}" disabled></div>
+                                                <div class="form-group"><label>Nama PPK</label><input class="form-control" value="{{ rup.nama_ppk|default:'-' }} ({{ rup.nip_ppk|default:'-' }})" disabled></div>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <div class="form-group"><label>Uraian Pekerjaan</label><textarea class="form-control" rows="2" disabled>{{ rup.urarian_pekerjaan|default:"-" }}</textarea></div>
+                                                <div class="form-group"><label>Spesifikasi</label><textarea class="form-control" rows="2" disabled>{{ rup.spesifikasi_pekerjaan|default:"-" }}</textarea></div>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label class="label label-primary">Umum: {{ rup.status_umumkan_rup|default:"-" }}</label>
+                                                <label class="label label-default">Konsolidasi: {{ rup.status_konsolidasi|default:"-" }}</label>
+                                                <label class="label label-success">PDN: {{ rup.status_pdn|default:"-" }}</label>
+                                                <label class="label label-success">UKM: {{ rup.status_ukm|default:"-" }}</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer"><button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Tutup</button></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% empty %}
+                        <tr><td colspan="8" class="text-center text-muted">Belum ada data RUP. Silakan Sinkronisasi API.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(function(){
+    if($.fn.DataTable.isDataTable('#rupTable')){ $('#rupTable').DataTable().destroy(); }
+    $('#rupTable').DataTable({
+        order: [[0, 'asc']],
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[10,25,50,100,-1],[10,25,50,100,"Semua"]],
+        language: { search: "Cari:", lengthMenu: "Tampilkan _MENU_", zeroRecords: "Tidak ditemukan", info: "Menampilkan _START_ - _END_ dari _TOTAL_", paginate: {previous:"Prev", next:"Next"} },
+        columnDefs: [{ orderable: false, targets: [7] }]
+    });
+});
+</script>
+{% endblock %}

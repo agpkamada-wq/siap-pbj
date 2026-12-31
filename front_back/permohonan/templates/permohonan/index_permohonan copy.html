@@ -1,0 +1,131 @@
+{% extends 'base_back.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Permohonan Tender{% endblock %}
+{% block breadcrumb %}Data Permohonan{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">
+<link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+
+    <!-- 1. CUMA 1 CARD JUMLAH -->
+    <div class="row">
+        <div class="col-xl-4 col-md-6">
+            <div class="card bg-c-blue order-card">
+                <div class="card-block">
+                    <h6 class="m-b-20">Total Permohonan</h6>
+                    <h2 class="text-right"><i class="feather icon-file-text f-left"></i><span>{{ permohonan_list|length }}</span></h2>
+                    <p class="m-b-0">Semua pengajuan<span class="f-right">Tender</span></p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- 2. TABEL ADMINTY -->
+    <div class="card">
+        <div class="card-header">
+            <h5>DAFTAR SURAT PERMOHONAN TENDER</h5>
+            <span>Data diurutkan terbaru berdasarkan nomor surat.</span>
+        </div>
+        <div class="card-block">
+            <div class="table-responsive dt-responsive">
+                <table id="tablePermohonan" class="table table-striped table-bordered nowrap" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th width="5%">No</th>
+                            <th>Nomor & Tgl Surat</th>
+                            <th>PPK</th>
+                            <th width="24%">Nama Paket</th>
+                            <th>Pagu & HPS</th>
+                            <th>Periode</th>
+                            <th>Status</th>
+                            <th width="12%">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in permohonan_list %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <strong class="f-13">{{ p.nomor_surat|default:"-" }}</strong><br>
+                                <small class="text-muted"><i class="feather icon-calendar f-12"></i> {{ p.tanggal_surat|date:"d M Y"|default:"-" }}</small>
+                            </td>
+                            <td>
+                                <strong class="f-12">{{ p.ppk.nama|default:"-" }}</strong><br>
+                                <small class="text-muted">NIP: {{ p.ppk.nip|default:"-" }}</small>
+                            </td>
+                            <td>
+                                <div style="white-space: normal;">
+                                    <strong class="f-12">{{ p.nama_paket|default:"-"|truncatechars:70 }}</strong><br>
+                                    <code class="f-10">{{ p.kd_rup.kd_rup|default:p.kd_rup|default:"-" }}</code>
+                                </div>
+                            </td>
+                            <td class="f-12">
+                                <span class="d-block"><b>Pagu:</b> Rp {{ p.pagu|floatformat:0|intcomma|default:"0" }}</span>
+                                <span class="d-block text-muted"><b>HPS:</b> Rp {{ p.hps|floatformat:0|intcomma|default:"0" }}</span>
+                            </td>
+                            <td class="f-11">
+                                {{ p.kd_rup.tgl_awal_pemilihan|default:"-" }}<br>
+                                <span class="text-muted">{{ p.kd_rup.tgl_akhir_pemilihan|default:"-" }}</span>
+                            </td>
+                            <td>
+                                {% if p.status_alur == "Disetujui" %}
+                                    <label class="label label-success">Disetujui</label>
+                                {% elif p.status_alur == "Ditolak" %}
+                                    <label class="label label-danger">Ditolak</label>
+                                {% elif p.status_alur == "Diverifikasi" %}
+                                    <label class="label label-primary">Diverifikasi</label>
+                                {% else %}
+                                    <label class="label label-warning">Diajukan</label>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'detail_permohonan' p.id %}" class="btn btn-info btn-mini" title="Detail"><i class="feather icon-eye"></i></a>
+                                <a href="{% url 'edit_permohonan' p.id %}" class="btn btn-warning btn-mini" title="Edit"><i class="feather icon-edit"></i></a>
+                                <button type="button" class="btn btn-danger btn-mini" data-toggle="modal" data-target="#hapusModal{{ p.id }}" title="Hapus"><i class="feather icon-trash-2"></i></button>
+
+                                <!-- Modal Hapus BS4 -->
+                                <div class="modal fade" id="hapusModal{{ p.id }}" tabindex="-1" role="dialog">
+                                    <div class="modal-dialog" role="document"><div class="modal-content">
+                                        <form method="POST" action="{% url 'delete_permohonan' p.id %}">{% csrf_token %}
+                                            <div class="modal-header bg-c-pink"><h5 class="modal-title text-white">Hapus Permohonan</h5><button type="button" class="close text-white" data-dismiss="modal">&times;</button></div>
+                                            <div class="modal-body"><p>Yakin hapus <strong>{{ p.nomor_surat }}</strong> - {{ p.nama_paket|truncatechars:50 }}?</p></div>
+                                            <div class="modal-footer"><button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button><button type="submit" class="btn btn-danger btn-sm">Hapus</button></div>
+                                        </form>
+                                    </div></div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="8" class="text-center text-muted">Belum ada data permohonan.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(function(){
+    if($.fn.DataTable.isDataTable('#tablePermohonan')){
+        $('#tablePermohonan').DataTable().destroy();
+    }
+    $('#tablePermohonan').DataTable({
+        order: [[1, 'desc']],
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[10,25,50,-1],[10,25,50,"Semua"]],
+        language: { search: "Cari:", lengthMenu: "Tampilkan _MENU_", zeroRecords: "Tidak ada data", info: "Menampilkan _START_ - _END_ dari _TOTAL_", paginate: {previous:"Prev", next:"Next"} }
+    });
+});
+</script>
+{% endblock %}

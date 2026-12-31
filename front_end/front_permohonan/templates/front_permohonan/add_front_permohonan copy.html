@@ -1,0 +1,352 @@
+{% extends 'base_front.html' %}
+{% load static %}
+
+{% block page_title %}Tambah Permohonan Tender{% endblock %}
+{% block breadcrumb %}Form Permohonan{% endblock %}
+
+{% block extra_head %}
+<style>
+.rup-search-box{position:relative;cursor:pointer}
+.rup-search-box.form-control{padding-left:40px;height:44px;border-radius:10px;border:2px solid #e2e8f0;font-weight:600;background:#ffffff;cursor:pointer}
+.rup-search-box.icon-search{position:absolute;left:14px;top:14px;color:#64748b}
+.table-rup thead th{font-size:10px;text-transform:uppercase;color:#64748b;background:#f8fafc;border-bottom:2px solid #e2e8f0;padding:12px 10px;white-space:nowrap;letter-spacing:0.6px}
+.table-rup tbody td{padding:12px 10px;vertical-align:middle;border-bottom:1px solid #f1f5f9;font-size:12px}
+.table-rup tbody tr.rup-row{cursor:pointer;transition:0.15s}
+.table-rup tbody tr.rup-row:hover{background:#eef2ff}
+.avatar-dinas{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#ffffff;font-size:12px;flex-shrink:0}
+.identitas-nama{font-weight:700;color:#1e293b;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.identitas-sub{font-size:11px;color:#94a3b8}
+.badge-kode{background:#fef2f2;color:#ef4444;border:1px solid #fecaca;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700}
+.satker-pill{background:#f1f5f9;padding:3px 10px;border-radius:20px;font-size:11px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+.badge-metode{border-radius:20px;padding:4px 10px;font-size:10px;color:#ffffff;font-weight:700}
+.badge-tender{background:#10b981}
+.badge-seleksi{background:#f59e0b}
+.badge-epurch{background:#0ea5e9}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="feather icon-file-plus m-r-10"></i>Input Permohonan Review Tender</h5>
+                    <span>Lengkapi formulir melalui tahapan tab di bawah ini. Sistem PBJ Terintegrasi</span>
+                    <div class="m-t-15">
+                        <div class="d-flex justify-content-between m-b-5">
+                            <small class="text-muted f-w-600">PROGRES PENGISIAN</small>
+                            <small id="progress-percentage" class="text-c-blue f-w-600">50%</small>
+                        </div>
+                        <div class="progress" style="height:8px">
+                            <div id="form-progress-bar" class="progress-bar bg-c-blue" role="progressbar" style="width:50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-block">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible">
+                                <button type="button" class="close" data-dismiss="alert">&times;</button>
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form action="" method="POST" enctype="multipart/form-data" id="permohonanForm" novalidate>
+                        {% csrf_token %}
+
+                        <ul class="nav nav-tabs md-tabs" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-toggle="tab" href="#surat-pane" role="tab">
+                                    <i class="feather icon-file-text"></i> 01. Surat & RUP
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#lampiran-pane" role="tab">
+                                    <i class="feather icon-paperclip"></i> 02. Dokumen Lampiran
+                                </a>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content p-t-20">
+                            <!-- TAB 1: SURAT & RUP -->
+                            <div class="tab-pane active" id="surat-pane" role="tabpanel">
+                                <h6 class="f-w-600 m-b-15 text-c-blue"><i class="feather icon-info m-r-5"></i> Informasi Surat & Paket Pekerjaan</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>Nomor Surat <span class="text-danger">*</span></label>
+                                            <input type="text" name="nomor_surat" class="form-control" placeholder="001/PBM/2026" value="{{ permohonan.nomor_surat|default:'' }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label>Tanggal Surat <span class="text-danger">*</span></label>
+                                            {% now "Y-m-d" as today %}
+                                            <input type="date" name="tanggal_surat" class="form-control" value="{{ permohonan.tanggal_surat|date:'Y-m-d'|default:today }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label>PPK <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" value="{% if ppk_list %}{{ ppk_list.nama }} - NIP. {{ ppk_list.nip }}{% elif ppk_obj %}{{ ppk_obj.nama }} - NIP. {{ ppk_obj.nip }}{% else %}PPK tidak ditemukan{% endif %}" readonly>
+                                            <input type="hidden" name="ppk_id" value="{{ ppk_list.id|default:ppk_obj.id }}">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label>Pilih Paket Pekerjaan RUP <span class="text-danger">*</span> <small class="text-muted">({{ rup_list|length }} paket OPD Anda - klik untuk pilih)</small></label>
+                                            <div class="rup-search-box" data-toggle="modal" data-target="#modalRUP">
+                                                <i class="feather icon-search icon-search"></i>
+                                                <input type="text" id="display_paket" class="form-control" placeholder="-- Klik untuk pilih paket RUP --" readonly required value="{{ permohonan.nama_paket|default:'' }}">
+                                            </div>
+                                            <select name="nama_paket" id="select_nama_paket" style="display:none" required>
+                                                <option value="">-- Pilih Nama Paket RUP --</option>
+                                                {% for rup in rup_list %}
+                                                <option value="{{ rup.nama_paket }}"
+                                                    data-pagu="{{ rup.pagu|default:0 }}"
+                                                    data-metode="{{ rup.metode_pengadaan|default:'Tender' }}"
+                                                    data-satker="{{ rup.nama_satker|default:'-' }}"
+                                                    data-uraian="{{ rup.urarian_pekerjaan|default:'' }}"
+                                                    data-kdrup="{{ rup.kd_rup }}"
+                                                    data-kdrup-id="{{ rup.id }}"
+                                                    {% if permohonan.nama_paket == rup.nama_paket %}selected{% endif %}>
+                                                    {{ rup.kd_rup }} - {{ rup.nama_paket }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-2"><div class="form-group"><label>Kode RUP</label><input type="text" id="info_kdrup" class="form-control" readonly placeholder="-"><input type="hidden" id="kd_rup_id" name="kd_rup"></div></div>
+                                    <div class="col-md-3"><div class="form-group"><label>Metode</label><input type="text" id="info_metode" class="form-control" readonly placeholder="-"></div></div>
+                                    <div class="col-md-3"><div class="form-group"><label>Pagu <span class="text-danger">*</span></label><input type="text" id="pagu_view" class="form-control" readonly placeholder="-"><input type="hidden" id="pagu_input" name="pagu" value="{{ permohonan.pagu|default:'' }}"></div></div>
+                                    <div class="col-md-4"><div class="form-group"><label>HPS <span class="text-danger">*</span></label><input type="number" id="hps_input" name="hps" class="form-control" value="{{ permohonan.hps|default:'' }}" required></div></div>
+
+                                    <div class="col-md-8"><div class="form-group"><label>Satker</label><input type="text" id="info_satker" name="nama_satker" class="form-control" readonly></div></div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>Status Alur <span class="text-danger">*</span></label>
+                                            <select name="status_alur" class="form-control" required>
+                                                <option value="Diajukan" selected>Diajukan</option>
+                                                <option value="Diverifikasi">Diverifikasi</option>
+                                                <option value="Disetujui">Disetujui</option>
+                                                <option value="Ditolak">Ditolak</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12"><div class="form-group"><label>Uraian Pekerjaan</label><textarea name="uraian" id="info_uraian" class="form-control" rows="3">{{ permohonan.uraian|default:'' }}</textarea></div></div>
+                                </div>
+                                <div class="text-right m-t-20">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="validateAndNextTab()">Selanjutnya <i class="feather icon-arrow-right"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- TAB 2: LAMPIRAN -->
+                            <div class="tab-pane" id="lampiran-pane" role="tabpanel">
+                                <h6 class="f-w-600 m-b-15 text-c-blue"><i class="feather icon-paperclip m-r-5"></i> Dokumen Lampiran (PDF) - <span class="text-danger">* Wajib</span></h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <thead><tr><th width="5%">No</th><th>Jenis Dokumen</th><th width="50%">File</th><th width="15%">Status</th></tr></thead>
+                                        <tbody>
+                                            <tr><td>1</td><td><strong>Surat Permohonan Resmi <span class="text-danger">*</span></strong></td><td><div class="input-group input-group-sm"><input type="file" name="surat_permohonan" id="surat_permohonan" class="form-control" accept=".pdf" onchange="fileStatus(this)" required><div class="input-group-append"><button type="button" id="btn_cancel_surat_permohonan" class="btn btn-danger d-none" onclick="resetFile('surat_permohonan')"><i class="feather icon-x"></i></button></div></div><small id="name_surat_permohonan" class="text-success f-12"></small></td><td><label id="status_surat_permohonan" class="label label-default">Belum</label></td></tr>
+                                            <tr><td>2</td><td><strong>KAK / Spesifikasi Teknis <span class="text-danger">*</span></strong></td><td><div class="input-group input-group-sm"><input type="file" name="kak" id="kak" class="form-control" accept=".pdf" onchange="fileStatus(this)" required><div class="input-group-append"><button type="button" id="btn_cancel_kak" class="btn btn-danger d-none" onclick="resetFile('kak')"><i class="feather icon-x"></i></button></div></div><small id="name_kak" class="text-success f-12"></small></td><td><label id="status_kak" class="label label-default">Belum</label></td></tr>
+                                            <tr><td>3</td><td><strong>Rincian HPS (RAB) <span class="text-danger">*</span></strong></td><td><div class="input-group input-group-sm"><input type="file" name="rab" id="rab" class="form-control" accept=".pdf" onchange="fileStatus(this)" required><div class="input-group-append"><button type="button" id="btn_cancel_rab" class="btn btn-danger d-none" onclick="resetFile('rab')"><i class="feather icon-x"></i></button></div></div><small id="name_rab" class="text-success f-12"></small></td><td><label id="status_rab" class="label label-default">Belum</label></td></tr>
+                                            <tr><td>4</td><td><strong>Gambar</strong> </td><td><div class="input-group input-group-sm"><input type="file" name="gambar" id="gambar" class="form-control" accept=".pdf" onchange="fileStatus(this)"><div class="input-group-append"><button type="button" id="btn_cancel_gambar" class="btn btn-danger d-none" onclick="resetFile('gambar')"><i class="feather icon-x"></i></button></div></div><small id="name_gambar" class="text-success f-12"></small></td><td><label id="status_gambar" class="label label-default">Belum</label></td></tr>
+                                            <tr><td>5</td><td><strong>DPA <span class="text-danger">*</span></strong></td><td><div class="input-group input-group-sm"><input type="file" name="dpa" id="dpa" class="form-control" accept=".pdf" onchange="fileStatus(this)" required><div class="input-group-append"><button type="button" id="btn_cancel_dpa" class="btn btn-danger d-none" onclick="resetFile('dpa')"><i class="feather icon-x"></i></button></div></div><small id="name_dpa" class="text-success f-12"></small></td><td><label id="status_dpa" class="label label-default">Belum</label></td></tr>
+                                            <tr><td>6</td><td><strong>SK PPK / Dokumen Lainnya</strong> </td><td><div class="input-group input-group-sm"><input type="file" name="lainnya" id="lainnya" class="form-control" accept=".pdf" onchange="fileStatus(this)"><div class="input-group-append"><button type="button" id="btn_cancel_lainnya" class="btn btn-danger d-none" onclick="resetFile('lainnya')"><i class="feather icon-x"></i></button></div></div><small id="name_lainnya" class="text-success f-12"></small></td><td><label id="status_lainnya" class="label label-default">Belum</label></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="d-flex justify-content-between m-t-20">
+                                    <button type="button" class="btn btn-default btn-sm" onclick="$('.nav-tabs a[href=\'#surat-pane\']').tab('show'); updateProgress(50);"><i class="feather icon-arrow-left"></i> Kembali</button>
+                                    <div>
+                                        <a href="{% url 'index_permohonan' %}" class="btn btn-default btn-sm m-r-10">Batal</a>
+                                        <button type="submit" class="btn btn-primary btn-sm"><i class="feather icon-save"></i> Simpan Permohonan</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL RUP -->
+<div class="modal fade" id="modalRUP" tabindex="-1" role="dialog">
+<div class="modal-dialog modal-xl modal-dialog-scrollable" style="max-width:1150px">
+<div class="modal-content" style="border-radius:14px">
+    <div class="modal-header" style="background:#f8fafc">
+        <h6 class="modal-title">Pilih Paket RUP - {{ rup_list|length }} paket</h6>
+        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+    </div>
+    <div class="modal-body p-0">
+        <div class="p-3 border-bottom"><input type="text" id="searchRUP" class="form-control" placeholder="Cari Kode RUP / Nama Paket / Satker..."></div>
+        <div class="table-responsive">
+            <table class="table table-rup mb-0" id="tableRUP">
+                <thead><tr><th style="width:40px">#</th><th>IDENTITAS & NAMA PAKET</th><th>KODE RUP</th><th>SATKER</th><th>PAGU</th><th>METODE</th></tr></thead>
+                <tbody>
+                {% for rup in rup_list %}
+                <tr class="rup-row"
+                    data-id="{{ rup.id }}"
+                    data-kdrup="{{ rup.kd_rup }}"
+                    data-nama="{{ rup.nama_paket }}"
+                    data-pagu="{{ rup.pagu|default:0 }}"
+                    data-metode="{{ rup.metode_pengadaan }}"
+                    data-satker="{{ rup.nama_satker }}"
+                    data-uraian="{{ rup.urarian_pekerjaan|default:'' }}">
+                    <td>{{ forloop.counter }}</td>
+                    <td>
+                        <div style="display:flex;gap:10px;align-items:center">
+                            <div class="avatar-dinas" data-satker="{{ rup.nama_satker }}">{{ rup.nama_satker|slice:":1"|upper }}</div>
+                            <div>
+                                <div class="identitas-nama" title="{{ rup.nama_paket }}">{{ rup.nama_paket }}</div>
+                                <div class="identitas-sub">{{ rup.kd_rup|lower }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge-kode">{{ rup.kd_rup }}</span></td>
+                    <td><span class="satker-pill" title="{{ rup.nama_satker }}">{{ rup.nama_satker|truncatechars:35 }}</span></td>
+                    <td style="font-weight:700;white-space:nowrap">Rp {{ rup.pagu|floatformat:0 }}</td>
+                    <td>
+                        {% if 'seleksi' in rup.metode_pengadaan|lower %}<span class="badge-metode badge-seleksi">{{ rup.metode_pengadaan }}</span>
+                        {% elif 'e-purch' in rup.metode_pengadaan|lower %}<span class="badge-metode badge-epurch">{{ rup.metode_pengadaan }}</span>
+                        {% else %}<span class="badge-metode badge-tender">{{ rup.metode_pengadaan }}</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateProgress(p){
+    $('#form-progress-bar').css('width', p + '%');
+    $('#progress-percentage').text(p + '%');
+}
+function validateAndNextTab(){
+    var pane = document.getElementById('surat-pane');
+    var req = pane.querySelectorAll('[required]');
+    for(var i=0; i<req.length; i++){
+        if(!req[i].value.trim()){
+            req[i].focus();
+            req[i].reportValidity();
+            return;
+        }
+    }
+    $('.nav-tabs a[href="#lampiran-pane"]').tab('show');
+    updateProgress(100);
+}
+function fileStatus(el){
+    var id = el.id;
+    if(el.files && el.files.length > 0){
+        var file = el.files[0];
+        if(file.size > 20 * 1024 * 1024){
+            alert('File ' + file.name + ' terlalu besar! Maks 20MB');
+            resetFile(id);
+            return;
+        }
+        $('#name_' + id).text('✔ ' + file.name + ' (' + (file.size/1024/1024).toFixed(2) + ' MB)');
+        $('#status_' + id).removeClass('label-default label-danger').addClass('label-success').text('Selesai');
+        $('#btn_cancel_' + id).removeClass('d-none');
+    } else {
+        resetFile(id);
+    }
+}
+function resetFile(id){
+    $('#' + id).val('');
+    $('#name_' + id).text('');
+    $('#status_' + id).removeClass('label-success label-danger').addClass('label-default').text('Belum');
+    $('#btn_cancel_' + id).addClass('d-none');
+}
+
+$(function(){
+    const colors=['#6366f1','#06b6d4','#f59e0b','#10b981','#ef4444','#8b5cf6'];
+    function getIdx(s){let h=0;for(let i=0;i<s.length;i++)h=s.charCodeAt(i)+((h<<5)-h);return Math.abs(h)%colors.length;}
+    $('.avatar-dinas').each(function(){$(this).css('background', colors[getIdx($(this).data('satker')||'')]);});
+
+    function fillRUP(){
+        var sel = document.getElementById('select_nama_paket');
+        if(!sel || sel.selectedIndex <= 0){
+            $('#info_kdrup,#info_metode,#info_satker,#info_uraian,#kd_rup_id').val('');
+            $('#pagu_input,#pagu_view,#hps_input').val('');
+            return;
+        }
+        var o = sel.options[sel.selectedIndex];
+        $('#info_kdrup').val(o.getAttribute('data-kdrup'));
+        $('#kd_rup_id').val(o.getAttribute('data-kdrup-id') || o.getAttribute('data-kdrup'));
+        $('#info_metode').val(o.getAttribute('data-metode'));
+        $('#info_satker').val(o.getAttribute('data-satker'));
+        $('#info_uraian').val(o.getAttribute('data-uraian'));
+        var pagu = (o.getAttribute('data-pagu') || '0').toString().replace(',', '.');
+        $('#pagu_input').val(pagu);
+        $('#pagu_view').val('Rp ' + parseInt(pagu||0).toLocaleString('id-ID'));
+        $('#hps_input').val(pagu);
+    }
+    fillRUP();
+    $('#select_nama_paket').on('change', fillRUP);
+
+    $(document).on('click','.rup-row',function(){
+        let id=$(this).data('id');
+        let kd=$(this).data('kdrup');
+        let nama=$(this).data('nama');
+        let pagu=$(this).data('pagu');
+        let metode=$(this).data('metode');
+        let satker=$(this).data('satker');
+        let uraian=$(this).data('uraian');
+
+        $('#select_nama_paket').val(nama);
+        $('#select_nama_paket option').each(function(){$(this).prop('selected', $(this).val()===nama);});
+        $('#display_paket').val(kd+' - '+nama);
+        $('#info_kdrup').val(kd);
+        $('#kd_rup_id').val(id);
+        $('#info_metode').val(metode);
+        $('#info_satker').val(satker);
+        $('#info_uraian').val(uraian);
+        $('#pagu_input').val(pagu);
+        $('#pagu_view').val('Rp '+parseInt(pagu||0).toLocaleString('id-ID'));
+        $('#hps_input').val(pagu);
+        $('#modalRUP').modal('hide');
+    });
+
+    $('#searchRUP').on('keyup',function(){
+        let v=$(this).val().toLowerCase();
+        $('#tableRUP tbody tr').each(function(){$(this).toggle($(this).text().toLowerCase().indexOf(v)>-1);});
+    });
+
+    $('.nav-tabs a').on('shown.bs.tab', function(e){
+        updateProgress($(e.target).attr('href') == '#surat-pane'? 50 : 100);
+    });
+
+    $('#permohonanForm').on('submit', function(e){
+        var wajib = ['surat_permohonan', 'kak', 'rab', 'dpa'];
+        var kosong = [];
+        for(var i=0; i<wajib.length; i++){
+            var el = document.getElementById(wajib[i]);
+            if(!el.files.length){
+                kosong.push(wajib[i]);
+                $('#status_'+wajib[i]).removeClass('label-default label-success').addClass('label-danger').text('Wajib');
+            }
+        }
+        if(kosong.length > 0){
+            e.preventDefault();
+            $('.nav-tabs a[href="#lampiran-pane"]').tab('show');
+            updateProgress(100);
+            alert('Dokumen wajib belum lengkap:\n- Surat Permohonan Resmi\n- KAK / Spesifikasi Teknis\n- Rincian HPS (RAB)\n- DPA tidak boleh kosong!');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base_front.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Surat Masuk{% endblock %}
+{% block breadcrumb %}Data Surat Masuk{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-sm-12">
+    <div class="card">
+      <div class="card-header">
+        <h5>Daftar Surat Masuk</h5>
+        <div class="card-header-right">
+          <a href="{% url 'add_front_surat' %}" class="btn btn-primary btn-sm"><i class="feather icon-plus"></i> Upload Baru</a>
+        </div>
+      </div>
+      <div class="card-block">
+        <div class="table-responsive">
+          <table class="table table-hover table-striped" id="tableSurat">
+            <thead>
+              <tr>
+                <th>Perihal / Kategori</th>
+                <th>No Surat</th>
+                <th>Pengirim</th>
+                <th>Tgl Surat</th>
+                <th class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in surats %}
+              <tr>
+                <td style="min-width:280px">
+                  <h6 class="f-w-600 m-b-5">{{ s.perihal }}</h6>
+                  <label class="badge badge-info">{{ s.kategori|default:"Umum" }}</label>
+                  <p class="text-muted f-12 m-b-0 m-t-5" style="white-space:normal">{{ s.ringkasan|truncatechars:120 }}</p>
+                </td>
+                <td><small class="f-w-400">{{ s.nomor_surat }}</small></td>
+                <td><span class="f-w-400">{{ s.pengirim }}</span></td>
+                <td><span class="text-muted f-12">{{ s.tanggal_surat }}</span></td>
+                <td class="text-center">
+                  {% if s.file_surat %}
+                    <a href="/media/{{ s.file_surat }}" target="_blank" class="btn btn-outline-primary btn-mini" title="Lihat File"><i class="feather icon-eye"></i></a>
+                  {% endif %}
+                  <a href="{% url 'confirm_front_surat' s.id %}" class="btn btn-outline-success btn-mini" title="Konfirmasi"><i class="feather icon-check"></i></a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="text-center p-4">
+                  <i class="feather icon-inbox f-30 text-muted d-block m-b-10"></i>
+                  <span class="text-muted">Belum ada surat masuk</span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function(){
+  if(typeof $.fn.DataTable !== 'undefined'){
+    $('#tableSurat').DataTable({ 
+      "order": [[3, "desc"]], 
+      "language": { "search": "Cari:", "lengthMenu": "_MENU_ data" } 
+    });
+  }
+});
+</script>
+{% endblock %}

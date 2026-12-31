@@ -1,0 +1,183 @@
+{% extends 'base_back.html' %}
+{% load static humanize %}
+{% block page_title %}Detail Permohonan{% endblock %}
+{% block breadcrumb %}{{ p.nomor_surat }}{% endblock %}
+
+{% block extra_head %}
+<style>
+:root{--primary:#00ACC1;--border:#e0f7fa;--text:#263238}
+body{background:#f0fbfc}
+.info-card{border-radius:12px;color:#fff;padding:20px 22px;margin-bottom:18px;box-shadow:0 10px 25px rgba(0,172,193,.25);position:relative;overflow:hidden}
+.info-card:after{content:'';position:absolute;right:-20px;top:-20px;width:120px;height:120px;background:rgba(255,255,255,.15);border-radius:50%}
+.info-card .label{font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;opacity:.9}
+.info-card .value{font-size:24px;font-weight:800;margin:10px 0;position:relative;z-index:1}
+.info-card .sub{font-size:11px;opacity:.85}
+.bg-pagu{background:#00ACC1}.bg-hps{background:linear-gradient(135deg,#00838F,#00ACC1)}
+.card-modern{border:0;border-radius:12px;box-shadow:0 8px 30px rgba(0,172,193,.1);overflow:hidden}
+.card-modern .card-header{background:#fff;border-bottom:2px solid var(--border);padding:18px 22px}
+.card-modern .card-header h5{font-weight:700;font-size:14px;margin:0;color:var(--text)}
+.order-card{background:#00ACC1!important;border:0;border-radius:12px;box-shadow:0 12px 30px rgba(0,172,193,.35)}
+.table-modern{margin:0}
+.table-modern thead th{background:#e0f7fa!important;color:#00838F!important;font-size:11px;font-weight:700;letter-spacing:.6px;border:0!important;border-bottom:2px solid #00ACC1!important;text-transform:uppercase;padding:14px 16px}
+.table-modern tbody td{border:0!important;border-bottom:1px solid #e0f7fa!important;padding:14px 16px;font-size:13px;vertical-align:middle;color:var(--text)}
+.verifikasi-box{background:linear-gradient(135deg,#fff,#e0f7fa);border:1px solid var(--border);border-radius:12px;padding:22px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-body">
+  <div class="row m-b-20"><div class="col-sm-12">
+    <a href="{% url 'index_permohonan' %}" class="btn btn-default btn-sm" style="border-radius:8px">
+      <i class="feather icon-arrow-left"></i> Kembali</a>
+  </div></div>
+
+  <div class="card order-card"><div class="card-block" style="padding:22px">
+    <h6 class="m-b-10">
+      {% if p.status_kelengkapan == "Lengkap" %}<label class="label" style="border-radius:20px;padding:6px 14px;background:#2e7d32;color:#fff">Lengkap</label>
+      {% elif p.status_kelengkapan == "Tidak Lengkap" or p.status_kelengkapan == "Belum Lengkap" %}<label class="label" style="border-radius:20px;padding:6px 14px;background:#e53935;color:#fff">Tidak Lengkap</label>
+      {% elif p.status_kelengkapan == "Verifikasi" %}<label class="label" style="border-radius:20px;padding:6px 14px;background:#00838F;color:#fff">Tahap Verifikasi</label>
+      {% else %}<label class="label" style="border-radius:20px;padding:6px 14px;background:#fff;color:#00ACC1">Baru - Dikirim PPK</label>{% endif %}
+    </h6>
+    <h4 class="text-white m-b-5" style="font-weight:800">{{ p.nomor_surat }}</h4>
+    <h6 class="text-white m-b-0" style="opacity:.9;font-weight:400">{{ p.nama_paket|truncatechars:90 }}</h6>
+    <p class="m-b-0 m-t-10 text-white" style="opacity:.8;font-size:12px">
+      <i class="feather icon-calendar m-r-5"></i>{{ p.tanggal_surat|date:"d F Y" }} • {{ p.ppk.nama|default:"-" }}</p>
+  </div></div>
+
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card card-modern">
+        <div class="card-header"><h5><i class="feather icon-file-text m-r-10" style="color:#00ACC1"></i>Informasi Paket</h5></div>
+        <div class="card-block" style="padding:22px"><div class="row">
+          <div class="col-md-6"><label class="f-w-600 f-11 text-muted">NOMOR SURAT</label><p class="f-w-600 f-13">{{ p.nomor_surat }}</p></div>
+          <div class="col-md-6"><label class="f-w-600 f-11 text-muted">TANGGAL SURAT</label><p class="f-w-600 f-13">{{ p.tanggal_surat|date:"d F Y" }}</p></div>
+          <div class="col-md-12"><label class="f-w-600 f-11 text-muted">NAMA PAKET</label><p class="f-w-700 f-14">{{ p.nama_paket }}</p></div>
+          <div class="col-md-6"><label class="f-w-600 f-11 text-muted">PPK</label><p class="f-w-600 f-13 m-b-0">{{ p.ppk.nama }}</p><small class="text-muted f-11">NIP: {{ p.ppk.nip }}</small></div>
+          <div class="col-md-6"><label class="f-w-600 f-11 text-muted">KODE RUP</label><p class="f-w-600 f-13">{{ p.kd_rup.kd_rup|default:"-" }}</p></div>
+        </div></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="info-card bg-pagu"><div class="label">PAGU ANGGARAN</div><div class="value">Rp {{ p.pagu|floatformat:0|intcomma }}</div><div class="sub">Total Permohonan</div></div>
+      <div class="info-card bg-hps"><div class="label">HPS</div><div class="value">Rp {{ p.hps|floatformat:0|intcomma }}</div><div class="sub">Harga Perkiraan Sendiri</div></div>
+      <div class="card card-modern">
+        <div style="background:#00ACC1;color:#fff;padding:14px 18px;font-weight:700;font-size:12px">Status Kelengkapan</div>
+        <div class="text-center" style="padding:22px">
+          <h4 class="f-w-800" style="color:#00838F">{{ p.status_kelengkapan|default:"BARU DIKIRIM PPK"|upper }}</h4>
+          <small class="text-muted f-11">ID: #{{ p.id }}</small>
+          {% if p.catatan_verifikasi %}<p class="f-11 m-t-10" style="color:#c62828">{{ p.catatan_verifikasi }}</p>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-modern">
+    <div class="card-header"><h5><i class="feather icon-folder m-r-10" style="color:#00ACC1"></i>
+      Dokumen Lampiran <small class="text-muted">({{ dokumen_list|length }} file)</small></h5></div>
+    <div class="card-block p-0">
+      <div class="table-responsive">
+      <table class="table table-modern" style="width:100%">
+        <thead><tr>
+          <th width="50">No</th><th>Jenis Dokumen</th><th>File</th>
+          <th width="100">Ukuran</th><th width="110">Tgl Upload</th><th width="90">Aksi</th>
+        </tr></thead>
+        <tbody>
+        {% for d in dokumen_list %}
+          <tr>
+            <td class="text-center">{{ forloop.counter }}</td>
+            <td><strong class="f-13">{{ d.nama_dokumen }}</strong></td>
+            <td class="f-12">{{ d.nama_file|default:"-" }}</td>
+            <td>{{ d.ukuran_file|filesizeformat }}</td>
+            <td><small class="f-11">{{ d.uploaded_at|date:"d M Y" }}</small></td>
+            <td>{% if d.path_file %}
+              <a href="{% url 'preview_dokumen_pendukung' d.id %}" target="_blank"
+                 class="btn btn-sm" style="background:#00ACC1;color:#fff;border-radius:6px">Lihat</a>
+            {% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center p-4 text-muted">Belum ada dokumen</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+
+      {# ===== VERIFIKASI: 1 CATATAN UNTUK SEMUA ===== #}
+      <div class="verifikasi-box m-3">
+        <h6 class="f-w-700 m-b-5">Verifikasi Kelengkapan</h6>
+        <small class="text-muted d-block m-b-15">Status saat ini: <b>{{ p.status_kelengkapan|default:"Baru - Dikirim PPK" }}</b></small>
+
+        <div class="row">
+          <div class="col-md-6">
+            <button type="button" id="btnRevisi" class="btn btn-block"
+              style="background:#fff;color:#c62828;border:1px solid #ef9a9a;border-radius:10px;padding:13px;font-weight:700">
+              <i class="feather icon-edit-2"></i> Ada Revisi</button>
+          </div>
+          <div class="col-md-6">
+            <button type="button" id="btnLengkap" class="btn btn-block"
+              style="background:#2e7d32;color:#fff;border-radius:10px;padding:13px;font-weight:700">
+              <i class="feather icon-check-circle"></i> Lengkap</button>
+          </div>
+        </div>
+
+        {# Muncul hanya kalau klik Ada Revisi #}
+        <div id="boxRevisi" style="display:none" class="m-t-15">
+          <label class="f-11 f-w-700" style="color:#c62828">CATATAN REVISI UNTUK PPK</label>
+          <textarea id="catatanVerif" class="form-control" rows="4"
+            style="border-radius:10px;border-color:#ffcdd2"
+            placeholder="Contoh:&#10;1. DPA belum ada&#10;2. KAK belum ditandatangani&#10;3. HPS tidak sesuai pagu">{{ p.catatan_verifikasi|default:'' }}</textarea>
+          <div class="text-right m-t-10">
+            <button type="button" id="btnBatalRevisi" class="btn btn-default btn-sm" style="border-radius:8px">Batal</button>
+            <button type="button" id="btnKirimRevisi" class="btn btn-danger btn-sm" style="border-radius:8px;padding:8px 18px;font-weight:700">
+              <i class="feather icon-send"></i> Kirim ke PPK</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function kirim(data, btn){
+  var teks = btn.html();
+  btn.prop('disabled',true).text('Mengirim...');
+  $.ajax({
+    url:"{% url 'kirim_notifikasi_ppk' p.id %}", type:'POST',
+    headers:{'X-CSRFToken':'{{ csrf_token }}'}, data:data,
+    success:function(){ location.reload(); },
+    error:function(x){
+      alert('Gagal: '+((x.responseJSON&&x.responseJSON.message)||x.statusText));
+      btn.prop('disabled',false).html(teks);
+    }
+  });
+}
+
+$('#btnRevisi').click(function(){
+  $('#boxRevisi').slideDown(150);
+  $('#catatanVerif').focus();
+});
+$('#btnBatalRevisi').click(function(){ $('#boxRevisi').slideUp(150); });
+
+$('#btnKirimRevisi').click(function(){
+  var catatan = $('#catatanVerif').val().trim();
+  if(!catatan){ alert('Isi dulu catatan revisinya'); $('#catatanVerif').focus(); return; }
+  if(!confirm('Kirim revisi ke PPK? Status jadi Tidak Lengkap.')) return;
+  kirim({
+    status_kelengkapan:'Tidak Lengkap',
+    catatan:catatan,
+    pesan:'Dokumen belum lengkap.\nCatatan:\n'+catatan
+  }, $(this));
+});
+
+$('#btnLengkap').click(function(){
+  if(!confirm('Tandai dokumen Lengkap?')) return;
+  kirim({
+    status_kelengkapan:'Lengkap',
+    catatan:'',
+    pesan:'Dokumen lengkap.'
+  }, $(this));
+});
+</script>
+{% endblock %}

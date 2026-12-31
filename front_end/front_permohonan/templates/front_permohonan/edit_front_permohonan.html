@@ -1,0 +1,250 @@
+{% extends 'base_front.html' %}
+{% load static humanize %}
+
+{% block title %}Edit Permohonan Tender{% endblock %}
+{% block page_title %}Edit Permohonan Tender{% endblock %}
+{% block breadcrumb %}Edit Permohonan{% endblock %}
+
+{% block content %}
+<style>
+.existing-file-box{background:#f4f7fa;border:1px dashed #d2ddec;border-radius:6px;padding:8px 12px;margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.existing-file-info{display:flex;align-items:center;gap:10px;overflow:hidden}
+.existing-file-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;display:block}
+.info-card{border-radius:8px;color:#fff;padding:18px 20px;margin-bottom:18px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.bg-pagu{background:linear-gradient(135deg,#2ed8a3,#00c389)}.bg-hps{background:linear-gradient(135deg,#ffb07a,#ff8a4c)}
+.card-status{border-radius:8px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.08);border:1px solid #eee;background:#fff}
+.card-status.head{background:linear-gradient(90deg,#0097a7,#00bcd4);color:#fff;padding:14px 18px;font-weight:600;font-size:13px}
+.card-status.body{text-align:center;padding:20px}
+</style>
+
+<div class="page-body">
+<div class="row"><div class="col-sm-12"><div class="card">
+    <div class="card-header">
+        <h5><i class="feather icon-edit-2 m-r-10"></i>Edit Permohonan Review Tender #{{ permohonan.id }}</h5>
+        <span>Perbarui formulir melalui tahapan tab di bawah ini.</span>
+        <div class="m-t-15">
+            <div class="d-flex justify-content-between m-b-5"><small class="text-muted f-w-600">PROGRES PENGISIAN</small><small id="progress-percentage" class="text-c-blue f-w-600">50%</small></div>
+            <div class="progress" style="height:8px"><div id="form-progress-bar" class="progress-bar bg-c-blue" style="width:50%"></div></div>
+        </div>
+    </div>
+
+    <div class="card-block">
+    <form method="POST" enctype="multipart/form-data" id="permohonanForm" novalidate>
+        {% csrf_token %}
+        <ul class="nav nav-tabs md-tabs" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#surat-pane"><i class="feather icon-file-text"></i> 01. Surat & RUP</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#lampiran-pane"><i class="feather icon-paperclip"></i> 02. Dokumen Lampiran</a></li>
+        </ul>
+
+        <div class="tab-content p-t-20">
+            <!-- TAB 1 -->
+            <div class="tab-pane active" id="surat-pane">
+                <h6 class="f-w-600 m-b-15 text-c-blue"><i class="feather icon-info m-r-5"></i> Informasi Surat & Paket Pekerjaan</h6>
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="row">
+                            <div class="col-md-6"><div class="form-group"><label>Nomor Surat <span class="text-danger">*</span></label><input type="text" name="nomor_surat" class="form-control" value="{{ permohonan.nomor_surat|default:'' }}" required></div></div>
+                            <div class="col-md-3"><div class="form-group"><label>Tanggal Surat <span class="text-danger">*</span></label><input type="date" name="tanggal_surat" class="form-control" value="{{ permohonan.tanggal_surat|date:'Y-m-d'|default:'' }}" required></div></div>
+                            <div class="col-md-3"><div class="form-group"><label>Status Alur <span class="text-danger">*</span></label>
+                                <select name="status_alur" id="status_alur_input" class="form-control" required>
+                                    <option value="Diajukan" {% if permohonan.status_alur == "Diajukan" %}selected{% endif %}>Diajukan</option>
+                                    <option value="Diverifikasi" {% if permohonan.status_alur == "Diverifikasi" %}selected{% endif %}>Diverifikasi</option>
+                                    <option value="Disetujui" {% if permohonan.status_alur == "Disetujui" %}selected{% endif %}>Disetujui</option>
+                                    <option value="Ditolak" {% if permohonan.status_alur == "Ditolak" %}selected{% endif %}>Ditolak</option>
+                                </select>
+                            </div></div>
+                            <div class="col-md-12"><div class="form-group"><label>PPK <span class="text-danger">*</span></label>
+                                {% if ppk_obj %}<input type="text" class="form-control" value="{{ ppk_obj.nama }} - NIP. {{ ppk_obj.nip }}" readonly><input type="hidden" name="ppk_id" value="{{ ppk_obj.id }}">
+                                {% else %}<select name="ppk_id" class="form-control" required><option value="">-- Pilih PPK --</option>{% for ppk in ppk_list %}<option value="{{ ppk.id }}" {% if permohonan.ppk_id == ppk.id %}selected{% endif %}>{{ ppk.nama }} (NIP: {{ ppk.nip }})</option>{% endfor %}</select>{% endif %}
+                            </div></div>
+                            <div class="col-md-12"><div class="form-group"><label>Pilih Paket Pekerjaan RUP <span class="text-danger">*</span></label>
+                                <select name="nama_paket" id="select_nama_paket" class="form-control" required>
+                                    <option value="">-- Pilih Nama Paket RUP --</option>
+                                    {% for rup in rup_list %}<option value="{{ rup.nama_paket }}" data-pagu="{{ rup.pagu|default:0 }}" data-metode="{{ rup.metode_pengadaan|default:'Tender' }}" data-satker="{{ rup.nama_satker|default:'-' }}" data-uraian="{{ rup.urarian_pekerjaan|default:'-' }}" data-kdrup="{{ rup.kd_rup|default:'' }}" data-kdrup-id="{{ rup.id }}" {% if permohonan.nama_paket == rup.nama_paket %}selected{% endif %}>{{ rup.nama_paket }} - Pagu: {{ rup.pagu|intcomma }}</option>{% endfor %}
+                                </select>
+                            </div></div>
+                            <div class="col-md-3"><div class="form-group"><label>Kode RUP</label><input type="text" id="info_kdrup" class="form-control" readonly value="{{ permohonan.kd_rup.kd_rup|default:'' }}"><input type="hidden" id="kd_rup_id" name="kd_rup" value="{{ permohonan.kd_rup.id|default:'' }}"></div></div>
+                            <div class="col-md-3"><div class="form-group"><label>Metode</label><input type="text" id="info_metode" class="form-control" readonly></div></div>
+                            <div class="col-md-3"><div class="form-group"><label>Pagu <span class="text-danger">*</span></label><input type="number" id="pagu_input" name="pagu" class="form-control" value="{{ permohonan.pagu|default:'' }}" required></div></div>
+                            <div class="col-md-3"><div class="form-group"><label>HPS <span class="text-danger">*</span></label><input type="number" id="hps_input" name="hps" class="form-control" value="{{ permohonan.hps|default:'' }}" required></div></div>
+                            <div class="col-md-12"><div class="form-group"><label>Satker / OPD</label><input type="text" id="info_satker" name="nama_satker" class="form-control" value="{{ permohonan.nama_satker|default:'' }}" readonly></div></div>
+                            <div class="col-md-12"><div class="form-group"><label>Uraian Pekerjaan</label><textarea name="uraian" id="info_uraian" class="form-control" rows="3">{{ permohonan.uraian|default:'' }}</textarea></div></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="info-card bg-pagu"><div style="font-size:11px;opacity:.9">PAGU ANGGARAN</div><div class="f-w-800 f-22" id="card_pagu">Rp {{ permohonan.pagu|floatformat:0|intcomma }}</div><div style="font-size:11px;opacity:.9">Pagu paket</div></div>
+                        <div class="info-card bg-hps"><div style="font-size:11px;opacity:.9">HPS</div><div class="d-flex justify-content-between align-items-center"><i class="feather icon-tag f-24"></i><div class="f-w-800 f-22" id="card_hps">Rp {{ permohonan.hps|floatformat:0|intcomma }}</div></div></div>
+                        <div class="card-status"><div class="head"><i class="feather icon-activity m-r-5"></i> Status Alur</div><div class="body"><h4 class="f-w-800" id="card_status">{{ permohonan.status_alur|upper }}</h4><small class="text-muted d-block">surat_permohonan_id: {{ permohonan.id }}</small></div></div>
+                    </div>
+                </div>
+                <div class="text-right m-t-20"><button type="button" class="btn btn-primary btn-sm" onclick="validateAndNextTab()">Selanjutnya <i class="feather icon-arrow-right"></i></button></div>
+            </div>
+
+            <!-- TAB 2 - RAPI PAKAI LOOP -->
+            <div class="tab-pane" id="lampiran-pane">
+                <h6 class="f-w-600 m-b-5 text-c-blue"><i class="feather icon-paperclip m-r-5"></i> Dokumen Lampiran</h6>
+                <p class="text-muted f-12 m-b-20">File lama dari PbjDokumenPendukung. Kosongkan jika tidak diganti.</p>
+                <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead><tr><th width="5%">No</th><th width="25%">Jenis Dokumen</th><th width="55%">File Saat Ini & Ganti File</th><th width="15%" class="text-center">Status</th></tr></thead>
+                    <tbody>
+                    {% for item in dokumen_meta %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ item.label }} {% if item.required %}<span class="text-danger">*</span>{% endif %}</strong></td>
+                        <td>
+                            {% with doc=item.doc %}
+                            {% if doc %}
+                            <div class="existing-file-box">
+                                <div class="existing-file-info">
+                                    <i class="feather icon-{{ item.icon }} text-danger"></i>
+                                    <div>
+                                        <span class="existing-file-name" title="{{ doc.nama_file }}">{{ doc.nama_file }}</span>
+                                        <small class="text-muted">{{ doc.ukuran_file|filesizeformat }} • {{ doc.ekstensi|upper }}</small>
+                                    </div>
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                      <div class="btn-group btn-group-sm">
+                            <a href="{% url 'preview_front_dokumen_pendukung' doc.id %}" target="_blank" class="btn btn-inverse" title="Lihat"><i class="feather icon-eye"></i></a>
+                            <a href="{% url 'download_front_dokumen_pendukung' doc.id %}" class="btn btn-primary" title="Download"><i class="feather icon-download"></i></a>
+                            <button type="button" class="btn btn-danger" data-url="{% url 'delete_front_dokumen_pendukung' doc.id %}" onclick="hapusDokumen(this, '{{ item.key }}', '{{ doc.nama_file }}')" title="Hapus"><i class="feather icon-trash-2"></i></button>
+                        </div> 
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="alert {% if item.required %}alert-warning{% else %}alert-default{% endif %} p-2 f-12 m-b-5">{% if item.required %}Belum ada file{% else %}Belum ada file (opsional){% endif %}</div>
+                            {% endif %}
+                            {% endwith %}
+                            <div class="m-t-10">
+                                <label class="f-12 f-w-600">Ganti File Baru:</label>
+                                <div class="input-group input-group-sm">
+                                    <input type="file" name="{{ item.key }}" id="{{ item.key }}" class="form-control" accept=".pdf" onchange="fileStatus(this)">
+                                    <div class="input-group-append"><button type="button" id="btn_cancel_{{ item.key }}" class="btn btn-danger d-none" onclick="resetFile('{{ item.key }}')"><i class="feather icon-x"></i></button></div>
+                                </div>
+                                <small id="name_{{ item.key }}" class="text-success f-12"></small>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            {% with doc=item.doc %}<label id="status_{{ item.key }}" data-default="{% if doc %}Tersedia{% else %}Belum{% endif %}" class="label {% if doc %}label-success{% else %}label-default{% endif %}">{% if doc %}Tersedia{% else %}Belum{% endif %}</label>{% endwith %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                <div class="d-flex justify-content-between m-t-20">
+                    <button type="button" class="btn btn-default btn-sm" onclick="$('.nav-tabs a[href=\'#surat-pane\']').tab('show');"><i class="feather icon-arrow-left"></i> Kembali</button>
+                    <div><a href="{% url 'index_permohonan' %}" class="btn btn-default btn-sm m-r-10">Batal</a><button type="submit" class="btn btn-primary btn-sm"><i class="feather icon-save"></i> Simpan Perubahan</button></div>
+                </div>
+            </div>
+        </div>
+    </form>
+    </div>
+</div></div></div></div>
+
+<div class="modal fade" id="pdfPreviewModal" tabindex="-1"><div class="modal-dialog modal-lg" style="max-width:90%"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Preview Dokumen</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div><div class="modal-body p-0"><iframe id="pdfFrame" src="" style="width:100%;height:75vh;border:none;"></iframe></div></div></div></div>
+
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-body p-20">
+        <div class="text-center m-b-10"><i class="feather icon-trash-2 f-30 text-c-red"></i></div>
+        <p class="text-center f-12 m-b-5">Yakin hapus<br><strong id="deleteFileName" class="f-12" style="word-break:break-all"></strong> ?</p>
+        <small class="text-muted f-11 d-block text-center">File fisik dan record di DB akan terhapus permanen.</small>
+      </div>
+      <div class="modal-footer p-10 justify-content-center" style="border-top:0">
+        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnConfirmDelete"><i class="feather icon-trash"></i> Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateProgress(p){ $('#form-progress-bar').css('width',p+'%'); $('#progress-percentage').text(p+'%'); }
+function validateAndNextTab(){
+    var req=document.querySelectorAll('#surat-pane [required]');
+    for(var i=0;i<req.length;i++){ if(!req[i].value.trim()){ req[i].focus(); req[i].reportValidity(); return; } }
+    $('.nav-tabs a[href="#lampiran-pane"]').tab('show'); updateProgress(100);
+}
+function fileStatus(el){
+    var id=el.id, f=el.files[0];
+    if(!f) return resetFile(id);
+    if(f.size>20*1024*1024){ alert('File '+f.name+' terlalu besar! Maks 20MB'); return resetFile(id); }
+    $('#name_'+id).text('✔ File baru: '+f.name+' ('+(f.size/1024/1024).toFixed(2)+' MB)');
+    $('#status_'+id).removeClass('label-default label-success').addClass('label-warning').text('Diganti');
+    $('#btn_cancel_'+id).removeClass('d-none');
+}
+function resetFile(id){
+    var badge=$('#status_'+id), def=badge.data('default')||'Belum', cls=def==='Tersedia'?'label-success':'label-default';
+    $('#'+id).val(''); $('#name_'+id).text(''); badge.removeClass('label-success label-default label-warning').addClass(cls).text(def);
+    $('#btn_cancel_'+id).addClass('d-none');
+}
+$(function(){
+    function fillRUP(){
+        var sel=document.getElementById('select_nama_paket'); if(!sel || sel.selectedIndex<=0) return;
+        var o=sel.options[sel.selectedIndex];
+        $('#info_kdrup').val(o.dataset.kdrup||''); if(!$('#kd_rup_id').val()) $('#kd_rup_id').val(o.dataset.kdrupId||o.dataset.kdrup);
+        $('#info_metode').val(o.dataset.metode||''); $('#info_satker').val(o.dataset.satker||'');
+        if(!$('#info_uraian').val().trim()) $('#info_uraian').val(o.dataset.uraian||'');
+    }
+    fillRUP();
+    $('#select_nama_paket').on('change',function(){ $('#pagu_input').val(''); $('#hps_input').val(''); $('#info_uraian').val(''); fillRUP(); var pagu=this.options[this.selectedIndex].dataset.pagu||'0'; $('#pagu_input').val(pagu).trigger('input'); $('#hps_input').val(pagu).trigger('input'); });
+    $('#pagu_input').on('input', function(){ $('#card_pagu').text('Rp ' + (parseInt(this.value||0).toLocaleString('id-ID'))); });
+    $('#hps_input').on('input', function(){ $('#card_hps').text('Rp ' + (parseInt(this.value||0).toLocaleString('id-ID'))); });
+    $('#status_alur_input').on('change', function(){ $('#card_status').text(this.value.toUpperCase()); });
+    $('.nav-tabs a').on('shown.bs.tab',function(e){ updateProgress($(e.target).attr('href')=='#surat-pane'?50:100); });
+});
+</script>
+<script>
+let deleteBtnEl = null;
+let deleteTargetKey = null;
+
+function hapusDokumen(btn, key, fileName){
+    deleteBtnEl = btn;
+    deleteTargetKey = key;
+    $('#deleteFileName').text(fileName);
+    $('.modal-backdrop').remove();
+    $('#deleteConfirmModal').modal('show');
+}
+
+$(function(){
+    $('#deleteConfirmModal').on('hidden.bs.modal', function(){
+        $('.modal-backdrop').remove();
+        $('body').removeClass('modal-open');
+    });
+
+    $('#btnConfirmDelete').off('click').on('click', function(){
+        if(!deleteBtnEl) return;
+        var url = $(deleteBtnEl).data('url');
+        var btn = $(this);
+        btn.prop('disabled', true).html('Menghapus...');
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            success: function(res){
+                $('#deleteConfirmModal').modal('hide');
+                var badge = $('#status_' + deleteTargetKey);
+                var row = badge.closest('tr');
+                row.find('.existing-file-box').fadeOut(200, function(){ $(this).remove(); });
+                badge.removeClass('label-success label-warning').addClass('label-default').text('Belum').data('default','Belum');
+            },
+            error: function(xhr){
+                // ini yang bikin kamu lihat "Server error" kemarin, sekarang detailnya kelihatan
+                var msg = xhr.responseJSON ? xhr.responseJSON.message : xhr.responseText;
+                alert('Gagal hapus: ' + msg);
+                console.log(xhr);
+            },
+            complete: function(){
+                btn.prop('disabled', false).html('<i class="feather icon-trash"></i> Ya, Hapus');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Adminty - Premium Admin Template</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Admin Dashboard">
+    <meta name="author" content="Agus Prianto">
+
+    <link rel="icon" href="{% static 'adminty/libraries/assets/images/favicon.ico' %}" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/assets/icon/feather/css/feather.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/assets/css/style.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/assets/css/jquery.mCustomScrollbar.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-bs4/css/dataTables.bootstrap4.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'adminty/libraries/bower_components/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css' %}">
+
+    {% block extra_head %}{% endblock %}
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="theme-loader"><div class="ball-scale"><div class='contain'>{% for i in "1234567890" %}<div class="ring"><div class="frame"></div></div>{% endfor %}</div></div></div>
+
+    <div id="pcoded" class="pcoded">
+        <div class="pcoded-overlay-box"></div>
+        <div class="pcoded-container navbar-wrapper">
+            <nav class="navbar header-navbar pcoded-header">
+                <div class="navbar-wrapper">
+                    <div class="navbar-logo">
+                        <a class="mobile-menu" id="mobile-collapse" href="#!"><i class="feather icon-menu"></i></a>
+                        <a href="{% url 'index_opd' %}"><img class="img-fluid" src="{% static 'adminty/libraries/assets/images/logo.png' %}" alt="Theme-Logo"></a>
+                        <a class="mobile-options"><i class="feather icon-more-horizontal"></i></a>
+                    </div>
+                    <div class="navbar-container container-fluid">
+                        <ul class="nav-left"><li><a href="#!" onclick="javascript:toggleFullScreen()"><i class="feather icon-maximize full-screen"></i></a></li></ul>
+                        <ul class="nav-right">
+                            <li class="user-profile header-notification">
+                                <div class="dropdown-primary dropdown">
+                                    <div class="dropdown-toggle" data-toggle="dropdown">
+                                        <img src="{% static 'adminty/libraries/assets/images/avatar-4.jpg' %}" class="img-radius" alt="User">
+                                        <span>{{ request.user.username|default:"Admin" }}</span><i class="feather icon-chevron-down"></i>
+                                    </div>
+                                    <ul class="show-notification profile-notification dropdown-menu">
+                                        <li><a href="#!"><i class="feather icon-settings"></i> Settings</a></li>
+                                        <li><a href="{% url 'logout' %}"><i class="feather icon-log-out"></i> Logout</a></li>
+                                    </ul>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="pcoded-main-container">
+                <div class="pcoded-wrapper">
+                    <nav class="pcoded-navbar">
+                        <div class="pcoded-inner-navbar main-menu">
+                            <div class="pcoded-navigatio-lavel">Navigation</div>
+                            <ul class="pcoded-item pcoded-left-item">
+                                <li class="pcoded-hasmenu active pcoded-trigger">
+                                    <a href="javascript:void(0)"><span class="pcoded-micon"><i class="feather icon-home"></i></span><span class="pcoded-mtext">DATA MASTER</span></a>
+                                    <ul class="pcoded-submenu">
+                                        {% if 'view_opd' in request.go_permissions %}<li><a href="{% url 'index_opd' %}"><span class="pcoded-mtext">Satker</span></a></li>{% endif %}
+                                        {% if 'view_pegawai' in request.go_permissions %}<li><a href="{% url 'index_pegawai' %}"><span class="pcoded-mtext">Personil Pokmil</span></a></li>{% endif %}
+                                        {% if 'view_ppk' in request.go_permissions %}<li><a href="{% url 'index_ppk' %}"><span class="pcoded-mtext">PPK</span></a></li>{% endif %}
+                                        {% if 'view_rup' in request.go_permissions %}<li><a href="{% url 'index_rup' %}"><span class="pcoded-mtext">RUP</span></a></li>{% endif %}
+                                    </ul>
+                                </li>
+
+                                 <li class="pcoded-hasmenu active pcoded-trigger">
+                                    <a href="javascript:void(0)"><span class="pcoded-micon"><i class="feather icon-home"></i></span><span class="pcoded-mtext">PROSES PERMOHONAN</span></a>
+                                    <ul class="pcoded-submenu">
+                                        {% if 'view_surat' in request.go_permissions %}<li><a href="{% url 'index_permohonan' %}"><span class="pcoded-mtext">Permohonan PPK</span></a></li>{% endif %}
+                                        {% if 'view_pokmil' in request.go_permissions %}<li><a href="{% url 'index_pokmil' %}"><span class="pcoded-mtext">Pembentukan Pokmil</span></a></li>{% endif %}
+                                        <li><a href="{% url 'upload_surat' %}"><span class="pcoded-mtext">File</span></a></li>
+                                        <li><a href="{% url 'pdf:pdf_to_word_view' %}"><span class="pcoded-mtext">pdf</span></a></li>
+                                </ul>
+                                </li>
+
+                            </ul>
+                        </div>
+                    </nav>
+
+                    <div class="pcoded-content">
+                        <div class="pcoded-inner-content">
+                            <div class="main-body">
+                                <div class="page-wrapper">
+                                    <div class="page-body">
+
+                                        <!-- TARUH DISINI - DI ATAS CONTENT -->
+                                        {% if messages %}
+                                            {% for message in messages %}
+                                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                                                <i class="feather {% if 'success' in message.tags %}icon-check-circle{% elif 'error' in message.tags %}icon-x-circle{% else %}icon-info{% endif %} mr-2"></i>
+                                                {{ message }}
+                                                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+                                            </div>
+                                            {% endfor %}
+                                        {% endif %}
+
+                                        {% block content %}{% endblock %}
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'adminty/libraries/bower_components/jquery/js/jquery.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/jquery-ui/js/jquery-ui.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/popper.js/js/popper.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/bootstrap/js/bootstrap.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/jquery-slimscroll/js/jquery.slimscroll.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/modernizr/js/modernizr.js' %}"></script>
+    <script src="{% static 'adminty/libraries/assets/js/jquery.mCustomScrollbar.concat.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/assets/js/pcoded.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/assets/js/vartical-layout.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/assets/js/script.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/datatables.net/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/datatables.net-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/datatables.net-responsive/js/dataTables.responsive.min.js' %}"></script>
+    <script src="{% static 'adminty/libraries/bower_components/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js' %}"></script>
+    
+    {% block scripts %}{% endblock %}
+    <script>setTimeout(function(){ $('.alert').fadeOut(); }, 4000);</script>
+</body>
+</html>

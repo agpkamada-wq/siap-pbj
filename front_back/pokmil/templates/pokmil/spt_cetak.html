@@ -1,0 +1,90 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SPT {{ row.pokmil.kode_pokmil }}</title>
+<style>
+@page { size:A4; margin:25mm 20mm 20mm 20mm; }
+body{font-family:"Times New Roman", Times, serif; color:#000; font-size:12pt; line-height:1.4}
+.kop{display:flex;align-items:center;gap:12px;border-bottom:3px double #000;padding-bottom:8px;margin-bottom:15px}
+.kop img{width:62px;height:62px}
+.kop h3{margin:0;font-size:14pt;font-weight:bold;letter-spacing:.3px}
+.kop h2{margin:0;font-size:15pt;font-weight:bold}
+.kop p{margin:0;font-size:9pt}
+.judul{text-align:center;margin:15px 0 20px 0}
+.judul b{text-decoration:underline;font-size:13pt}
+.judul div{font-size:11pt}
+.table-noborder{width:100%;border-collapse:collapse}
+.table-noborder td{vertical-align:top;padding:2px 4px}
+.ol{margin:0;padding-left:18px}
+.ol li{margin-bottom:8px;text-align:justify}
+.ttd{margin-top:40px;width:50%;float:right;text-align:left}
+.ttd .nama{font-weight:bold;text-decoration:underline;margin-top:60px}
+@media print{ .no-print{display:none} }
+.btn-print{position:fixed;right:20px;top:20px;background:#00ACC1;color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,172,193,.3)}
+</style>
+</head>
+<body onload="window.print()">
+
+<button class="btn-print no-print" onclick="window.print()">🖨️ Cetak / Save PDF</button>
+
+<div class="kop">
+    <img src="https://upload.wikimedia.[STRIPPED 69 bytes].png/200px-Lambang_Provinsi_Nusa_Tenggara_Barat.png" alt="logo">
+    <div style="text-align:center;flex:1">
+        <h3>PEMERINTAH PROVINSI NUSA TENGGARA BARAT</h3>
+        <h2>SEKRETARIAT DAERAH</h2>
+        <p>Jalan Pejanggik No. 12 Mataram Telp (0370) 625274 - 622373</p>
+    </div>
+</div>
+
+<div class="judul">
+    <b>SURAT PERINTAH TUGAS</b><br>
+    <div>Nomor: 090.1/ {{ row.pokmil.kode_pokmil|default:"410" }} /BPBJ.NTB/{{ row.tanggal_penugasan|date:"Y" }}</div>
+</div>
+
+<table class="table-noborder">
+<tr><td width="90">Menimbang</td><td width="20">: 1.</td><td>Bahwa untuk percepatan penyerapan anggaran pendapatan dan belanja daerah di butuhkan proses pengadaan barang/jasa yang efektif dan efisien;</td></tr>
+<tr><td></td><td>2.</td><td>Bahwa untuk menghasilkan Barang/Jasa yang tepat kualitas, kuantitas, waktu, tingkat layanan, biaya dan administrasi diperlukan penetapan kelompok kerja pemilihan;</td></tr>
+<tr><td></td><td>3.</td><td>Bahwa berdasarkan pertimbangan sebagaimana dimaksud dalam huruf a dan huruf b, perlu menetapkan Surat Perintah Tugas tentang Kelompok Kerja Pemilihan untuk melaksanakan pemilihan penyedia;</td></tr>
+<tr><td colspan="3" style="height:10px"></td></tr>
+<tr><td>Dasar</td><td>: 1.</td><td>Peraturan Gubernur Nusa Tenggara Barat Nomor 6 Tahun 2021 tentang Penyelenggaraan Pengadaan Barang/Jasa di Lingkungan Pemerintah Provinsi Nusa Tenggara Barat beserta perubahannya;</td></tr>
+<tr><td></td><td>2.</td><td>Surat Pejabat Pembuat Komitmen {{ row.surat_permohonan.nama_satker|default:"Satuan Kerja Dinas Tenaga Kerja dan Transmigrasi Provinsi NTB" }} Nomor : {{ row.surat_permohonan.nomor_surat|default:"002/Srt.PDPP-PPK/06-Nakertrans/VII/2026" }} tanggal {{ row.surat_permohonan.tanggal_surat|date:"d F Y"|default:"7 Juli 2026" }} Perihal Penyampaian Dokumen Persiapan Pengadaan untuk Peket Pekerjaan {{ row.surat_permohonan.nama_paket }};</td></tr>
+<tr><td colspan="3" style="height:10px"></td></tr>
+<tr><td colspan="3" style="text-align:center">Memberi Perintah :</td></tr>
+</table>
+
+<table class="table-noborder" style="margin-top:8px">
+{% for anggota in row.pokmil.anggotas.all %}
+<tr>
+    <td width="90">Kepada</td>
+    <td width="20">: {{ forloop.counter }}.</td>
+    <td width="120">Nama</td><td width="10">:</td><td>{{ anggota.pegawai.nama }}{% if anggota.pegawai.gelar %}, {{ anggota.pegawai.gelar }}{% endif %}</td>
+</tr>
+<tr><td></td><td></td><td>Pangkat/Gol</td><td>:</td><td>{{ anggota.pegawai.pangkat|default:"Penata" }} ({{ anggota.pegawai.golongan|default:"III/c" }})</td></tr>
+<tr><td></td><td></td><td>NIP</td><td>:</td><td>{{ anggota.pegawai.nip|default:"-" }}</td></tr>
+<tr><td></td><td></td><td>Jabatan</td><td>:</td><td>Jabfung PBJ3 Ahli Muda</td></tr>
+<tr><td></td><td></td><td>Selaku</td><td>:</td><td><b>{% if anggota.peran == 'ketua' %}Ketua Pokja Pemilihan{% elif anggota.peran == 'sekretaris' %}Sekretaris Pokja Pemilihan{% else %}Anggota Pokja Pemilihan{% endif %}</b></td></tr>
+<tr><td colspan="5" style="height:10px"></td></tr>
+{% endfor %}
+</table>
+
+<table class="table-noborder" style="margin-top:10px">
+<tr><td width="90">Untuk</td><td width="20">: 1.</td><td style="text-align:justify">Melakukan proses pemilihan penyedia sebagai <b>Pokja Pemilihan {{ row.pokmil.nama_pokmil }} pada paket : {{ row.surat_permohonan.nama_paket }}</b> dengan Total Pagu Anggaran : Rp {{ row.surat_permohonan.pagu|default:row.surat_permohonan.hps|intcomma }} ({{ row.surat_permohonan.pagu_terbilang|default:"Lima Ratus Dua Puluh Delapan Juta Rupiah" }}) yang bersumber dari dana APBN – Tugas Pembantuan (TP) pada Satuan Kerja {{ row.surat_permohonan.nama_satker }} Tahun Anggaran {{ row.tanggal_penugasan|date:"Y" }};</td></tr>
+<tr><td></td><td>2.</td><td style="text-align:justify">Melaksanakan tugas dengan seksama dan penuh tanggungjawab dan melaporkan hasil kegiatan kepada Gubernur Nusa Tenggara Barat melalui Kepala Biro Pengadaan Barang dan Jasa Setda Provinsi NTB;</td></tr>
+<tr><td></td><td>3.</td><td style="text-align:justify">Segala biaya yang timbul akibat dikeluarkannya Surat Perintah ini dibebankan pada APBD Biro Pengadaan Barang Jasa Sekretariat Daerah Provinsi NTB;</td></tr>
+<tr><td></td><td>4.</td><td>Surat Perintah ini mulai berlaku pada tanggal ditetapkan.</td></tr>
+</table>
+
+<div class="ttd">
+    Ditetapkan di &nbsp;&nbsp;: Mataram<br>
+    Pada tanggal &nbsp;&nbsp;: {{ row.tanggal_penugasan|date:"d F Y" }}<br><br>
+    Kepala Biro Pengadaan Barang dan Jasa<br>
+    Setda Provinsi NTB,<br><br><br><br>
+    <div class="nama">Marga Sukirtili Raves, S.IP</div>
+    Pembina (IV/a)<br>
+    NIP. 19690922 200003 1 008
+</div>
+
+</body>
+</html>
